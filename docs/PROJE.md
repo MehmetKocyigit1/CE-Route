@@ -12,9 +12,9 @@ Son güncelleme: 2026-12-05
 ## 0. Mevcut durum
 
 - **Şu anki adım:** 1-8. adımlar bitti. 9. adım (yayına alma) Mehmet'in isteğiyle **ertelendi** (2026-12-05); şimdilik her şey yerelde kullanılıyor.
-- **Biten:** 1-8. adımlar (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir").
+- **Biten:** 1-8. adımlar (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir") ve ek özellikler: aralıklı tekrar, çalışma serisi + ısı haritası, odak sayacı + tempo (karar 14).
 - **Sıradaki iş:** Yayına alma ertelendi. İstenince 9. adım: önce veritabanı servisi seçilir (TiDB Cloud Starter önerildi), sonra Vercel.
-- **Son iş:** Arayüz "Metro hattı" tasarımıyla yenilendi (karar 11).
+- **Son iş:** Benzer uygulamalar araştırıldı, seçilen üç özellik eklendi (karar 14): aralıklı tekrar, seri + izin hakkı + ısı haritası, odak sayacı + gerçek süreye göre plan.
 - **Bekleyen kararlar:** MySQL servisi, yayına alma zamanı gelince (TiDB Cloud Starter ücretsiz; Aiven'in ücretsiz MySQL planı kalktı, en ucuzu 5 $/ay). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md), API anahtarı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).
 
@@ -118,6 +118,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 11 | Arayüz tasarımı | **"Metro hattı"** (2026-12-05'te yenilendi): her alan bir hat rengi, yol haritası dikey metro hattı, konular durak; lacivert + tabela sarısı, Overpass yazı tipi, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Sitenin adındaki "Route" fikrini gösterir, ilerleme bir bakışta okunur, yeni alan yeni hat rengi alır. İlk sistem (UI UX Pro Max: indigo + Plus Jakarta Sans) sıradan bulundu; "mühendis defteri" ve "mevcudu cilalamak" yönleri de sunuldu | 2026-12-05 |
 | 12 | API anahtarı seçeneği | **Claude + ChatGPT, şifreli kayıt:** iki sağlayıcının anahtarı Ayarlar'dan girilir, AES-256-GCM ile şifreli saklanır; "YZ ile planı iyileştir" kayıtlı olanı kullanır | Kullanıcı anahtarı bir kez girer, anahtar veritabanında okunamaz | 2026-12-05 |
 | 13 | Yerel MCP bağlantısı | **Yerel komut + e-posta:** Claude uygulaması `npm run mcp` komutunu çalıştırır, hesap `CE_ROUTE_EMAIL` ile seçilir. Kişisel anahtar (`CE_ROUTE_TOKEN`) isteğe bağlı daha güvenli yol olarak kalır | En kolay kurulum; yalnızca kendi bilgisayarında kullanım için (bilgisayara erişen biri başka hesabı seçebilir) | 2026-12-05 |
+| 14 | Ek özellikler (araştırmadan) | **Üçü birden:** (1) *Aralıklı tekrar* (Anki): biten konunun kontrol soruları 1, 3, 7, 21, 60 gün sonra sorulur; yanlışta 1 güne döner, sonuncuda konu "kalıcı" olur. (2) *Seri + izin hakkı + ısı haritası* (Duolingo, GitHub): görev ya da tekrar yapılan gün sayılır, yalnız çalışma günleri seriyi bozabilir, haftada kaçırılan ilk gün affedilir; panelde son 18 haftanın takvimi. (3) *Odak sayacı + tempo* (Pomodoro): görevde sayaç, ölçülen süre kaydedilir; en az 3 ölçümden sonra plan yeni görevlerin süresini kişinin temposuyla (0,5-2 kat) çarpar. MCP araç sayısı 10'da kaldı (yeni: `tekrarlar`) | Öğrenileni kalıcı yapar, alışkanlık kazandırır, plan kişinin gerçek hızına uyar. Hepsi kurallarla, ek maliyetsiz. Diğer fikirler (mini proje durakları, takvime aktarma, rozet/sertifika, konu notları, hatırlatma e-postası, ligler) seçilmedi | 2026-12-05 |
 
 ### Seviye tespiti ve plan kuralları (4. adımda uygulandı)
 - Öz değerlendirme: 0 hiç bilmiyorum, 1 biraz, 2 rahatım, 3 çok iyi.
@@ -145,6 +146,13 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 7. `haftalik_ozet`: haftalık özeti getir / haftayı kapat
 8. `plani_duzenle`: planı sabit konu listesi içinden yeniden düzenle
 9. `dal_listesi`: dal ve konu listesini getir
+10. `tekrarlar`: günü gelmiş tekrar sorularını getir / cevapları puanla (karar 14)
+
+### Tekrar, seri ve tempo kuralları (karar 14)
+- Tekrar: konu "bitti" olunca açılır, ilk tekrar ertesi gün. Sorular konunun kontrol soruları; doğru şık tarayıcıya gönderilmez, puanlama sunucuda. Hepsi doğru → sonraki aralık (1 → 3 → 7 → 21 → 60 gün → kalıcı); bir yanlış → yarın yeniden. Kod: `src/lib/review.ts`, `src/lib/reviews.ts`.
+- Seri: görev tamamlanan ya da tekrar yapılan gün "çalışılmış" sayılır. Çalışma günü olmayan günler nötr. Her hafta kaçırılan ilk çalışma günü seriyi bozmaz (izin hakkı). Bugün henüz çalışılmadıysa seri bozulmuş sayılmaz. Isı haritasında görev için ölçülen süre (yoksa tahmini), tekrar için 5 dk sayılır. Kod: `src/lib/streak.ts`, `src/lib/activity.ts`.
+- Sayaç: aynı anda tek sayaç çalışır; başka görevde başlatılınca önceki durur. Unutulan sayaç bir seferde en fazla 240 dk sayar. Görev tamamlanınca sayaç durur.
+- Tempo: plandaki son 20 ölçümde gerçek süre / tahmini süre; en az 3 ölçüm gerekir, 0,5-2 arasında tutulur. Yeni hafta planlanırken alt adım süresi bununla çarpılır (haftalık saat aynı kalır, yani yavaşsan haftaya daha az görev girer). Kod: `paceFactor` (`src/lib/scheduler.ts`).
 
 ### Henüz karar verilmemiş konular
 - MySQL servisi: TiDB Cloud mı, Aiven mı?
@@ -165,6 +173,7 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 7. Uzak MCP + OAuth. *Better Auth MCP eklentisi: `/api/mcp` adresi, giriş + izin sayfası, Ayarlar'da bağlı uygulamalar. Gerçek Claude/ChatGPT ile deneme yayına alınca (9. adım).*
 - [x] 8. API anahtarı seçeneği. *Claude ve OpenAI anahtarı şifreli kayıt (Ayarlar), plan sayfasında "YZ ile planı iyileştir"; öneri kurallarla denetlenir. Ayrıntı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).*
 - [x] Ek: Arayüz yenileme. *"Metro hattı" tasarımı: giriş sayfası, panel, keşfet, plan sayfasında hat çizimi; açık/koyu tema, telefon uyumu.*
+- [x] Ek: Aralıklı tekrar, çalışma serisi + ısı haritası, odak sayacı + tempo (karar 14). *Yeni tablolar `topic_review`, `review_log`; `task`'a sayaç alanları; MCP'ye `tekrarlar` aracı.*
 - [ ] 9. Yayına alma (Vercel + MySQL servisi). *Ertelendi (2026-12-05): şimdilik yerelde kullanılıyor.*
 
 ---
@@ -183,6 +192,8 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 ---
 
 ## 7. Değişiklik günlüğü
+
+- **2026-12-05:** Benzer uygulamalar (roadmap.sh, Duolingo, Anki, LeetCode, Todoist, Pomodoro) araştırıldı; Mehmet üç özelliği birden seçti (karar 14). Eklendi: aralıklı tekrar (panelde "Tekrar zamanı", plan sayfasında "Tekrarlar"), seri kartı + ısı haritası (panel), görevde odak sayacı ve tempo notu (plan sayfası), MCP `tekrarlar` aracı, `gorevi_tamamla`'ya `harcanan_dakika`, `haftalik_ozet`'e seri/tempo/tekrar. Soru ve şıklardaki `kod` parçaları artık kod olarak görünüyor. Migration `0004_tekrar_seri_sayac`.
 
 - **2026-12-05:** Arayüz yenilendi (karar 11 değişti): "Metro hattı" tasarımı. Overpass yazı tipi, lacivert üst çubuk, tabela sarısı, alan başına hat rengi (`src/lib/line.ts`), plan sayfasında dikey hat (`RouteLine`), panelde küçük hat (`MiniRoute`), yeni giriş sayfası. `design-system/MASTER.md` yeniden yazıldı.
 - **2026-12-05:** Yayına alma (9. adım) ertelendi; veritabanı servisi seçimi de o zamana kaldı.

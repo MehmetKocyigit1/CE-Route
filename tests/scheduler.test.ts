@@ -42,3 +42,19 @@ test("taşınan görevler bütçeden düşer", () => {
 test("sonraki çalışma günü", () => {
   assert.equal(nextStudyDay("2025-12-05", [0, 2]), "2025-12-08");
 });
+
+import { paceFactor } from "../src/lib/scheduler";
+
+test("tempo: en az 3 ölçüm yoksa 1", () => {
+  assert.deepEqual(paceFactor([{ estimatedMinutes: 30, actualMinutes: 60 }]), { pace: 1, samples: 1 });
+});
+
+test("tempo: gerçek / tahmini, 0.5-2 arasında", () => {
+  const s = (e: number, a: number) => ({ estimatedMinutes: e, actualMinutes: a });
+  assert.equal(paceFactor([s(60, 72), s(60, 72), s(60, 72)]).pace, 1.2);
+  assert.equal(paceFactor([s(30, 300), s(30, 300), s(30, 300)]).pace, 2);
+});
+
+test("tempo yeni görev süresini değiştirir", () => {
+  assert.equal(subtaskMinutes({ plannedHours: 4, subtasks: ["a", "b", "c", "d"] }, 1.25), 75);
+});

@@ -13,8 +13,10 @@ import { LEVEL_LABEL } from "@/content/catalog";
 import { listApiKeys } from "@/lib/api-keys";
 import { requireUser } from "@/lib/auth";
 import { addDays, DAY_LONG, DAY_SHORT, formatDay, todayIso, weekday, weekStartOf } from "@/lib/dates";
-import { weeklyAdvice } from "@/lib/scheduler";
-import { getReviews, getWeekTasks, weekSummary } from "@/lib/tasks";
+import { paceText, weeklyAdvice } from "@/lib/scheduler";
+import { getPace, getReviews, getWeekTasks, weekSummary } from "@/lib/tasks";
+import { getDueReviews, reviewStats } from "@/lib/reviews";
+import { ReviewCard } from "@/components/review/review-card";
 import { estimateWeeks, GOAL_LABEL } from "@/lib/planner";
 import { getPlan } from "@/lib/plans";
 import { lineStyle } from "@/lib/line";
@@ -39,11 +41,14 @@ export default async function PlanPage({
   const today = todayIso();
   const thisWeek = weekStartOf(today);
   const week = hafta && /^\d{4}-\d{2}-\d{2}$/.test(hafta) ? weekStartOf(hafta) : thisWeek;
-  const [weekTasks, summary, reviews, apiKeys] = await Promise.all([
+  const [weekTasks, summary, reviews, apiKeys, pace, dueReviews, rStats] = await Promise.all([
     getWeekTasks(user.id, plan.id, week),
     weekSummary(user.id, plan.id, week),
     getReviews(user.id, plan.id),
     listApiKeys(user.id),
+    getPace(user.id, plan.id),
+    getDueReviews(user.id, { planId: plan.id }),
+    reviewStats(user.id, plan.id),
   ]);
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i));
   const advice = weeklyAdvice(summary.done, summary.total, plan.weeklyHours);
@@ -114,6 +119,11 @@ export default async function PlanPage({
             />
           </Card>
         )}
+        <p className="text-sm text-muted-foreground">
+          {pace.samples >= 3
+            ? paceText(pace.pace)
+            : `Görevde sayacı başlatırsan gerçek süren ölçülür; ${3 - pace.samples} görev daha ölçülünce yeni görevlerin süresi senin hızına göre ayarlanır.`}
+        </p>
         {weekTasks.length === 0 ? (
           <Card className="flex flex-col items-start gap-3">
             <p className="text-muted-foreground">Bu hafta için görev yok.</p>
@@ -198,6 +208,26 @@ export default async function PlanPage({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {(dueReviews.length > 0 || rStats.upcoming > 0 || rStats.retired > 0) && (
+        <section aria-labelledby="tekrar" className="flex flex-col gap-3">
+          <h2 id="tekrar" className="text-xl font-extrabold">
+            Tekrarlar
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {dueReviews.length > 0 ? `${dueReviews.length} konu bugün tekrar bekliyor. ` : ""}
+            {rStats.upcoming > 0 ? `${rStats.upcoming} konunun tekrarı ileride${rStats.nextDue ? ` (ilki ${formatDay(rStats.nextDue)})` : ""}. ` : ""}
+            {rStats.retired > 0 ? `${rStats.retired} konu kalıcı oldu.` : ""}
+          </p>
+          {dueReviews.length > 0 && (
+            <ul className="flex flex-col gap-3">
+              {dueReviews.map((r) => (
+                <ReviewCard key={r.id} review={r} showBranch={false} />
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
