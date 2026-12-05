@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LEVEL_LABEL } from "@/content/catalog";
 import { getBranchWithTopics } from "@/lib/catalog";
-import { LEVELS } from "@/db/schema";
+import { LEVELS } from "@/lib/constants";
 
 export default async function DalPage({ params }: { params: Promise<{ dal: string }> }) {
   const { dal } = await params;

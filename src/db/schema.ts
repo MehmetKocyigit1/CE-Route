@@ -23,6 +23,29 @@ import {
   uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";
+import {
+  POPULARITY,
+  LEVELS,
+  RESOURCE_TYPES,
+  GOALS,
+  PLAN_STATUS,
+  PLAN_TOPIC_STATUS,
+  TASK_STATUS,
+  TASK_SOURCE,
+  AI_PROVIDERS,
+} from "@/lib/constants";
+
+export {
+  POPULARITY,
+  LEVELS,
+  RESOURCE_TYPES,
+  GOALS,
+  PLAN_STATUS,
+  PLAN_TOPIC_STATUS,
+  TASK_STATUS,
+  TASK_SOURCE,
+  AI_PROVIDERS,
+};
 
 const id = (name = "id") => varchar(name, { length: 36 });
 const createdAt = () => timestamp("created_at").notNull().defaultNow();
@@ -106,7 +129,6 @@ export const area = mysqlTable("area", {
   sortOrder: int("sort_order").notNull().default(0),
 });
 
-export const POPULARITY = ["cok-populer", "populer", "yukselen", "nis"] as const;
 
 export const branch = mysqlTable(
   "branch",
@@ -125,7 +147,6 @@ export const branch = mysqlTable(
   (t) => [index("branch_area_idx").on(t.areaId)],
 );
 
-export const LEVELS = ["baslangic", "orta", "ileri"] as const;
 
 export const topic = mysqlTable(
   "topic",
@@ -161,7 +182,6 @@ export const topicPrerequisite = mysqlTable(
   (t) => [primaryKey({ columns: [t.topicId, t.prerequisiteId] })],
 );
 
-export const RESOURCE_TYPES = ["dokuman", "video", "kurs", "kitap", "pratik"] as const;
 
 export const topicResource = mysqlTable(
   "topic_resource",
@@ -197,8 +217,6 @@ export const checkQuestion = mysqlTable(
 /* Kullanıcı verisi                                                    */
 /* ------------------------------------------------------------------ */
 
-export const GOALS = ["temel", "is-hazir", "derinlesme"] as const;
-export const PLAN_STATUS = ["aktif", "arsiv"] as const;
 
 /** Kullanıcının bir dal için yol haritası (bir kullanıcının birden çok planı olabilir) */
 export const plan = mysqlTable(
@@ -248,7 +266,6 @@ export const topicAssessment = mysqlTable(
   (t) => [primaryKey({ columns: [t.planId, t.topicId] })],
 );
 
-export const PLAN_TOPIC_STATUS = ["bekliyor", "devam", "bitti", "atlandi"] as const;
 
 /** Plana giren konular ve sıraları (kurallarla sıralanır, YZ bu liste içinde oynayabilir) */
 export const planTopic = mysqlTable(
@@ -274,8 +291,6 @@ export const planTopic = mysqlTable(
   ],
 );
 
-export const TASK_STATUS = ["yapilacak", "tamam", "ertelendi"] as const;
-export const TASK_SOURCE = ["plan", "kullanici", "yz"] as const;
 
 export const task = mysqlTable(
   "task",
@@ -333,7 +348,6 @@ export const weeklyReview = mysqlTable(
   (t) => [uniqueIndex("review_plan_week_unique").on(t.planId, t.weekStart)],
 );
 
-export const AI_PROVIDERS = ["anthropic", "openai"] as const;
 
 /** Kullanıcının kendi YZ API anahtarı (şifrelenmiş saklanır) */
 export const apiKey = mysqlTable(
