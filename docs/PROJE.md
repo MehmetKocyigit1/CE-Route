@@ -11,9 +11,9 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 5. Görev listesi, haftalık takip ve ilerleme özeti
-- **Biten:** 1-4. adımlar (iskelet ve veri modeli, hesap sistemi, katalog ve konu listeleri, seviye tespiti ve plan oluşturma).
-- **Sıradaki iş:** Planı haftalık saate göre günlük görevlere bölmek, görev işaretleme, haftalık kontrol ve özet.
+- **Şu anki adım:** 6. MCP sunucusu (önce yerel)
+- **Biten:** 1-5. adımlar (iskelet ve veri modeli, hesap sistemi, katalog, seviye tespiti, görevler ve haftalık takip).
+- **Sıradaki iş:** Planlanan 8 MCP aracını yazmak ve Claude uygulamasına yerelden bağlamak.
 - **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; Mehmet'in gözden geçirmesi bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md).
 
@@ -79,10 +79,10 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 - [x] Alan ve dal seçimi (açıklama + popülerlik ile)
 - [x] Seviye tespiti
 - [x] Seçilen dal için yol haritası (konu listesi)
-- [ ] Haftalık ayrılabilecek saate göre görev dağıtımı
-- [ ] Günlük/haftalık görev listesi, görev işaretleme
-- [ ] Haftalık ilerleme özeti ve plan güncelleme
-- [ ] Telefonda da düzgün çalışan (responsive) arayüz
+- [x] Haftalık ayrılabilecek saate göre görev dağıtımı
+- [x] Günlük/haftalık görev listesi, görev işaretleme
+- [x] Haftalık ilerleme özeti ve plan güncelleme
+- [x] Telefonda da düzgün çalışan (responsive) arayüz
 
 ### Çok kullanıcılı yapı
 - [x] Hesap sistemi (kayıt, giriş, oturum)
@@ -124,6 +124,14 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 - Sıralama: ön koşullar önce, sonra seviye, sonra içerikteki sıra. Aynı dalda yeni plan yapılırsa eskisi arşivlenir.
 - Doğru cevaplar tarayıcıya gönderilmez, puanlama sunucuda yapılır. Kod: `src/lib/planner.ts`.
 
+### Görev ve haftalık takip kuralları (5. adımda uygulandı)
+- Her konunun alt adımları birer görevdir; konunun saati alt adımlara eşit bölünür (15 dk'ya yuvarlanır).
+- Hafta planlanırken önce geçmişten kalan bitmemiş görevler taşınır, kalan süre sıradaki alt adımlarla doldurulur. Günlük kapasite = haftalık saat / çalışma günü sayısı. Geçmiş günlere görev konmaz.
+- Ertele: görev bir sonraki çalışma gününe kayar, kaç kez ertelendiği tutulur.
+- Bir konunun bütün alt adımları bitince konu "bitti", biri bitince "devam" olur.
+- Haftalık kontrol: biten/kalan/ertelenen sayıları, öneri (%90+ → süreyi artır, %60 altı → azalt), not ve yeni haftalık saat. "Haftayı kapat" özeti kaydeder ve sonraki haftayı planlar.
+- Kullanıcı kendi görevini ekleyip silebilir; plandan gelen görevler silinmez, ertelenir. Kod: `src/lib/scheduler.ts`, `src/lib/tasks.ts`.
+
 ### Planlanan MCP araçları (taslak)
 1. Planı ve seviyeyi getir
 2. Bu haftanın görevlerini getir
@@ -148,7 +156,7 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 2. Hesap sistemi (Better Auth). *E-posta + şifre, 30 günlük oturum, /panel korumalı.*
 - [x] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal). *YZ Ajanları 15, LLM 12, CCNA 15 konu; içerik `src/content/` altında.*
 - [x] 4. Seviye tespiti. *4 adımlı sihirbaz: hedef + haftalık saat/günler, öz değerlendirme, kontrol soruları, özet → plan.*
-- [ ] 5. Görev listesi, haftalık takip ve ilerleme özeti
+- [x] 5. Görev listesi, haftalık takip ve ilerleme özeti. *Haftalık görev dağıtma, işaretleme, erteleme, görev ekleme, haftalık kontrol.*
 - [ ] 6. MCP sunucusu (önce yerel)
 - [ ] 7. Uzak MCP + OAuth
 - [ ] 8. API anahtarı seçeneği
@@ -171,6 +179,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 5. adım bitti: haftalık görev dağıtıcı ve testleri, plan sayfasında haftalık görünüm (önceki/sonraki hafta), görev işaretleme/erteleme/ekleme/silme, haftalık kontrol ve geçmiş haftalar, panelde bugünün görevleri. `task` tablosuna `subtask_index` ve `postpone_count` eklendi.
 - **2026-12-05:** 4. adım bitti: seviye tespiti sihirbazı (/seviye/[dal]), kural tabanlı planlayıcı ve testleri, plan sayfası (/plan/[id]), panelde plan listesi.
 - **2026-12-05:** 3. adım bitti: 3 alan ve 24 dallık katalog (açıklama + popülerlik), ⭐ üç dalın konu listeleri (ön koşul, süre, alt adımlar, kaynaklar, kontrol soruları), `npm run db:seed` komutu, /kesfet ve /kesfet/[dal] sayfaları. CCNA listesi v2.0 sınav konularına göre (v2.0, 3 Şubat 2027'den itibaren geçerli).
 - **2026-12-05:** 2. adım bitti: Better Auth ile e-posta/şifre kaydı ve girişi (şifreler scrypt ile özetlenir), oturum çerezi, giriş gerektiren sayfalar (/panel), telefonda alt menü.

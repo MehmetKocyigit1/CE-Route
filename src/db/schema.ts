@@ -305,6 +305,8 @@ export const task = mysqlTable(
     planTopicId: int("plan_topic_id").references(() => planTopic.id, {
       onDelete: "set null",
     }),
+    /** Konunun kaçıncı alt adımı (plandan gelen görevlerde) */
+    subtaskIndex: int("subtask_index"),
     title: varchar("title", { length: 255 }).notNull(),
     notes: text("notes"),
     /** Görevin ait olduğu haftanın pazartesisi */
@@ -314,6 +316,8 @@ export const task = mysqlTable(
     estimatedMinutes: int("estimated_minutes").notNull(),
     status: mysqlEnum("status", TASK_STATUS).notNull().default("yapilacak"),
     source: mysqlEnum("source", TASK_SOURCE).notNull().default("plan"),
+    /** Kaç kez ertelendi (haftalık özette gösterilir) */
+    postponeCount: int("postpone_count").notNull().default(0),
     completedAt: timestamp("completed_at", { fsp: 3 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
