@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronLeft, ChevronRight, Circle, CircleDashed, CircleDot, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ImprovePlanCard } from "@/components/plan/improve-plan-card";
@@ -17,15 +17,11 @@ import { weeklyAdvice } from "@/lib/scheduler";
 import { getReviews, getWeekTasks, weekSummary } from "@/lib/tasks";
 import { estimateWeeks, GOAL_LABEL } from "@/lib/planner";
 import { getPlan } from "@/lib/plans";
+import { lineStyle } from "@/lib/line";
+import { RouteLine } from "@/components/route/route-line";
 
 export const metadata = { title: "Planım · CE-Route" };
 
-const STATUS = {
-  bekliyor: { label: "Bekliyor", icon: Circle, tone: "neutral" },
-  devam: { label: "Devam ediyor", icon: CircleDot, tone: "primary" },
-  bitti: { label: "Bitti", icon: CheckCircle2, tone: "success" },
-  atlandi: { label: "Biliyorsun", icon: CircleDashed, tone: "neutral" },
-} as const;
 
 export default async function PlanPage({
   params,
@@ -61,16 +57,24 @@ export default async function PlanPage({
     plan.weeklyHours,
   );
 
+  // Şu anki durak: devam eden ilk konu, yoksa bekleyen ilk konu
+  const current = plan.topics.find((t) => t.status === "devam") ?? plan.topics.find((t) => t.status === "bekliyor");
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8" style={lineStyle(plan.branch.areaId)}>
       {yeni && (
-        <p role="status" className="rounded-2xl bg-success/15 px-4 py-3 text-sm font-medium text-success">
+        <p role="status" className="rounded-xl bg-success/15 px-4 py-3 text-sm font-medium text-success">
           Planın hazır. Bildiğin konular atlandı, kalanlar ön koşullara göre sıralandı.
         </p>
       )}
       <header className="flex flex-col gap-2">
-        <p className="text-sm font-semibold text-primary">Yol haritası</p>
-        <h1 className="text-2xl font-bold">{plan.branch.name}</h1>
+        <span aria-hidden className="h-1.5 w-14 rounded-full bg-line" />
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{plan.branch.name}</h1>
+        {current && (
+          <p className="text-muted-foreground">
+            Şu anki durak: <span className="font-bold text-foreground">{current.topic.title}</span>
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <Badge tone="primary">{GOAL_LABEL[plan.goal].title}</Badge>
           <Badge>
@@ -81,11 +85,11 @@ export default async function PlanPage({
         </div>
       </header>
       <Card>
-        <ProgressBar value={totalHours ? doneHours / totalHours : 0} label={`${doneHours} / ${totalHours} saat tamamlandı`} />
+        <ProgressBar tone="line" value={totalHours ? doneHours / totalHours : 0} label={`${doneHours} / ${totalHours} saat tamamlandı`} />
       </Card>
       <section aria-labelledby="hafta" className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="hafta" className="text-lg font-bold">
+          <h2 id="hafta" className="text-xl font-extrabold">
             {week === thisWeek ? "Bu hafta" : `${formatDay(week)} haftası`}
           </h2>
           <nav aria-label="Hafta seçimi" className="flex items-center gap-1">
@@ -143,7 +147,7 @@ export default async function PlanPage({
 
       {week <= thisWeek && summary.total > 0 && (
         <section aria-labelledby="kontrol" className="flex flex-col gap-3">
-          <h2 id="kontrol" className="text-lg font-bold">
+          <h2 id="kontrol" className="text-xl font-extrabold">
             Haftalık kontrol
           </h2>
           <Card className="flex flex-col gap-4">
@@ -175,7 +179,7 @@ export default async function PlanPage({
 
       {reviews.length > 0 && (
         <section aria-labelledby="gecmis" className="flex flex-col gap-3">
-          <h2 id="gecmis" className="text-lg font-bold">
+          <h2 id="gecmis" className="text-xl font-extrabold">
             Geçmiş haftalar
           </h2>
           <ul className="flex flex-col gap-2">
@@ -200,33 +204,24 @@ export default async function PlanPage({
       <ImprovePlanCard planId={plan.id} providers={apiKeys.map((k) => k.provider)} />
 
       <section aria-labelledby="konular" className="flex flex-col gap-3">
-        <h2 id="konular" className="text-lg font-bold">
+        <h2 id="konular" className="text-xl font-extrabold">
           Yol haritası
         </h2>
-        <ol className="flex flex-col gap-2">
-          {plan.topics.map((pt, i) => {
-            const s = STATUS[pt.status];
-            const Icon = s.icon;
-            return (
-              <li key={pt.id}>
-                <Card className={`flex items-start gap-3 ${pt.status === "atlandi" ? "opacity-70" : ""}`}>
-                  <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${pt.status === "bitti" ? "text-success" : pt.status === "devam" ? "text-primary" : "text-muted-foreground"}`} />
-                  <div className="flex flex-1 flex-col gap-1">
-                    <h3 className="font-semibold">
-                      <span className="mr-1.5 text-sm font-normal text-muted-foreground">{i + 1}.</span>
-                      {pt.topic.title}
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge tone={s.tone}>{s.label}</Badge>
-                      <Badge>{LEVEL_LABEL[pt.topic.level]}</Badge>
-                      {pt.status !== "atlandi" && <Badge>{pt.plannedHours} sa</Badge>}
-                    </div>
-                  </div>
-                </Card>
-              </li>
-            );
-          })}
-        </ol>
+        <Card>
+          <RouteLine
+            stations={plan.topics.map((pt) => ({
+              id: pt.id,
+              state: pt.status,
+              title: pt.topic.title,
+              meta: (
+                <div className="flex flex-wrap gap-2">
+                  <Badge>{LEVEL_LABEL[pt.topic.level]}</Badge>
+                  {pt.status === "atlandi" ? <Badge>Biliyorsun, atlandı</Badge> : <Badge>{pt.plannedHours} sa</Badge>}
+                </div>
+              ),
+            }))}
+          />
+        </Card>
       </section>
     </div>
   );

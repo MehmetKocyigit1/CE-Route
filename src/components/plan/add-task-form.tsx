@@ -21,7 +21,7 @@ export function AddTaskForm({ planId, defaultDate }: { planId: string; defaultDa
     );
 
   return (
-    <form ref={ref} action={action} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+    <form ref={ref} action={action} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <input type="hidden" name="planId" value={planId} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="new-title" className="text-sm font-medium">

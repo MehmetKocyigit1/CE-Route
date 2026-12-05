@@ -57,7 +57,7 @@ export function AuthForm({ mode, oauthQuery }: { mode: "giris" | "kayit"; oauthQ
 
   return (
     <Card>
-      <h1 className="mb-1 text-2xl font-bold">{isSignUp ? "Hesap oluştur" : "Giriş yap"}</h1>
+      <h1 className="mb-1 text-3xl font-extrabold tracking-tight">{isSignUp ? "Hesap oluştur" : "Giriş yap"}</h1>
       {oauth && (
         <p className="mb-4 rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">
           Bir yapay zekâ uygulaması CE-Route hesabına bağlanmak istiyor. Devam etmek için giriş yap.

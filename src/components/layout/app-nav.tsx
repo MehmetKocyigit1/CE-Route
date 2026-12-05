@@ -24,8 +24,8 @@ export function AppNav({ variant }: { variant: "top" | "bottom" }) {
             aria-current={active ? "page" : undefined}
             className={
               variant === "top"
-                ? `flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors ${active ? "bg-muted text-primary" : "hover:bg-muted"}`
-                : `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? "text-primary" : "text-muted-foreground"}`
+                ? `relative flex min-h-16 items-center gap-2 px-3 text-sm font-semibold transition-colors ${active ? "text-on-bar after:absolute after:inset-x-3 after:bottom-0 after:h-1 after:rounded-t after:bg-signal" : "text-on-bar/70 hover:text-on-bar"}`
+                : `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${active ? "text-foreground before:absolute before:inset-x-6 before:top-0 before:h-1 before:rounded-b before:bg-signal" : "text-muted-foreground"}`
             }
           >
             <Icon aria-hidden className="size-5" />

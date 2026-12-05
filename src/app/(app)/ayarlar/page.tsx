@@ -23,13 +23,13 @@ export default async function AyarlarPage() {
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <h1 className="text-2xl font-bold">Ayarlar</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Ayarlar</h1>
         <p className="text-muted-foreground">{user.email}</p>
       </header>
 
       <section aria-labelledby="uzak" className="flex flex-col gap-4">
         <div>
-          <h2 id="uzak" className="text-lg font-bold">
+          <h2 id="uzak" className="text-xl font-extrabold">
             Yapay zekâ bağlantısı (uzak MCP)
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">
@@ -59,7 +59,7 @@ export default async function AyarlarPage() {
 
       <section aria-labelledby="mcp" className="flex flex-col gap-4">
         <div>
-          <h2 id="mcp" className="text-lg font-bold">
+          <h2 id="mcp" className="text-xl font-extrabold">
             Yapay zekâ bağlantısı (yerel MCP)
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">
@@ -111,7 +111,7 @@ export default async function AyarlarPage() {
       </section>
       <section aria-labelledby="yz-anahtar-baslik" id="yz-anahtar" className="flex scroll-mt-20 flex-col gap-4">
         <div>
-          <h2 id="yz-anahtar-baslik" className="text-lg font-bold">
+          <h2 id="yz-anahtar-baslik" className="text-xl font-extrabold">
             Kendi API anahtarın (isteğe bağlı)
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">

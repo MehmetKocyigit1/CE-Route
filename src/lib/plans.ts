@@ -9,7 +9,7 @@ export async function getPlans(userId: string, status: "aktif" | "arsiv" = "akti
   return db.query.plan.findMany({
     where: and(eq(plan.userId, userId), eq(plan.status, status)),
     orderBy: desc(plan.createdAt),
-    with: { branch: true, topics: true },
+    with: { branch: true, topics: { orderBy: asc(planTopic.position), with: { topic: true } } },
   });
 }
 

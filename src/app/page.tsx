@@ -1,60 +1,96 @@
-import { CalendarCheck, Map, Plug } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { Logo } from "@/components/layout/logo";
+import { areas, branches } from "@/content/catalog";
 import { getSession } from "@/lib/auth";
+import { lineStyle } from "@/lib/line";
 
-const features = [
-  {
-    icon: Map,
-    title: "Kişisel yol haritası",
-    text: "Bir dal seç, seviyeni belirle; konular sana göre sıralansın.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Haftalık görevler",
-    text: "Ayırabildiğin saate göre günlük ve haftalık görevler, haftalık kontrol.",
-  },
-  {
-    icon: Plug,
-    title: "Kendi yapay zekân",
-    text: "Claude veya ChatGPT'yi MCP ile bağla, planını sohbetten yönet.",
-  },
+/** Platformun akışı: gerçekten bir sıra olduğu için hat üzerinde duraklar olarak çizilir */
+const steps = [
+  { title: "Dalını seç", text: "Yapay zekâ, siber güvenlik ya da ağlar: alanın içinden bir dal." },
+  { title: "Seviyeni belirle", text: "Bildiğin konuları söyle, kısa sorularla doğrulansın." },
+  { title: "Yol haritanı al", text: "Konular ön koşullara ve hedefine göre sıralanır." },
+  { title: "Her hafta ilerle", text: "Ayırdığın saate göre günlük görevler, hafta sonunda kontrol." },
+  { title: "Yapay zekânı bağla", text: "Claude veya ChatGPT planını MCP ile sohbetten yönetsin." },
 ];
 
 export default async function Home() {
   const session = await getSession();
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-4 py-16 sm:px-6">
-      <section className="flex flex-col gap-4">
-        <p className="text-sm font-semibold text-primary">CE-Route</p>
-        <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
-          Öğrenme yolunu planla, her hafta ilerle.
-        </h1>
-        <p className="max-w-prose text-lg text-muted-foreground">
-          Bilgisayar mühendisliği öğrencileri için alan ve dal seçimi, seviye tespiti, yol haritası
-          ve haftalık takip tek yerde.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          {session ? (
-            <ButtonLink href="/panel">Panele git</ButtonLink>
-          ) : (
-            <>
-              <ButtonLink href="/kayit">Ücretsiz başla</ButtonLink>
-              <ButtonLink href="/giris" variant="secondary">
+    <div className="flex flex-1 flex-col">
+      <section className="bg-bar text-on-bar">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 pb-16 pt-4 sm:px-6 sm:pb-20">
+          <header className="flex items-center justify-between gap-4">
+            <Logo tone="bar" />
+            {!session && (
+              <ButtonLink href="/giris" variant="bar">
                 Giriş yap
               </ButtonLink>
-            </>
-          )}
+            )}
+          </header>
+          <div className="flex max-w-3xl flex-col gap-5 pt-6 sm:pt-12">
+            <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+              Öğrenme yolunu planla, her hafta bir durak ilerle.
+            </h1>
+            <p className="max-w-xl text-lg leading-relaxed text-on-bar/80">
+              Bilgisayar mühendisliği öğrencileri için dal seçimi, seviye tespiti, kişisel yol haritası ve
+              haftalık takip tek yerde.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              {session ? (
+                <ButtonLink href="/panel" variant="signal">
+                  Panele git
+                </ButtonLink>
+              ) : (
+                <ButtonLink href="/kayit" variant="signal">
+                  Ücretsiz hesap aç
+                </ButtonLink>
+              )}
+            </div>
+          </div>
         </div>
       </section>
-      <section className="grid gap-4 sm:grid-cols-3">
-        {features.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="rounded-2xl border border-border bg-card p-6">
-            <Icon aria-hidden className="mb-3 size-6 text-primary" />
-            <h2 className="mb-1 font-semibold">{title}</h2>
-            <p className="text-sm text-muted-foreground">{text}</p>
-          </div>
-        ))}
-      </section>
-    </main>
+
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-14 sm:px-6">
+        <section aria-labelledby="nasil" className="flex flex-col gap-8">
+          <h2 id="nasil" className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Nasıl ilerlersin
+          </h2>
+          {/* Telefonda dikey, geniş ekranda yatay hat */}
+          <ol className="relative grid gap-6 md:grid-cols-5 md:gap-4">
+            <span aria-hidden className="absolute bottom-3 left-3 top-3 w-1.5 -translate-x-1/2 rounded-full bg-signal md:left-3 md:right-[calc((100%_-_4rem)/5_-_0.75rem)] md:bottom-auto md:top-3 md:h-1.5 md:w-auto md:translate-x-0 md:-translate-y-1/2" />
+            {steps.map((s, i) => (
+              <li key={s.title} className="relative flex gap-4 md:flex-col md:gap-3">
+                <span
+                  aria-hidden
+                  className={`relative mt-0 size-6 shrink-0 rounded-full border-[5px] border-signal ${i === steps.length - 1 ? "bg-signal" : "bg-background"}`}
+                />
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-lg font-extrabold leading-snug">{s.title}</h3>
+                  <p className="text-sm text-muted-foreground">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="hatlar" className="flex flex-col gap-6">
+          <h2 id="hatlar" className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Üç hat, {branches.length} dal
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {areas.map((a) => {
+              const own = branches.filter((b) => b.areaId === a.id);
+              return (
+                <li key={a.id} style={lineStyle(a.id)} className="flex flex-col gap-3 rounded-xl border-t-8 border-line bg-card p-5">
+                  <h3 className="text-xl font-extrabold">{a.name}</h3>
+                  <p className="text-sm text-muted-foreground">{a.description}</p>
+                  <p className="mt-auto text-sm font-bold text-line">{own.length} dal</p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </main>
+    </div>
   );
 }

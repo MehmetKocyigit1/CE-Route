@@ -1,33 +1,49 @@
 @import "tailwindcss";
 
-/* Tasarım tokenları: design-system/MASTER.md */
+/* Tasarım tokenları: design-system/MASTER.md ("Metro hattı" yönü) */
 :root {
-  --primary: #4f46e5;
+  --primary: #14213d;
   --on-primary: #ffffff;
-  --accent: #ea580c;
-  --success: #16a34a;
-  --background: #f8fafc;
+  --accent: #9a5b00;
+  --signal: #ffb400;
+  --success: #0b7a6c;
+  --background: #f3f5f8;
   --card: #ffffff;
-  --foreground: #1e1b4b;
-  --muted: #eef2ff;
-  --muted-foreground: #475569;
-  --border: #e2e8f0;
-  --destructive: #dc2626;
+  --foreground: #14213d;
+  --muted: #e8ecf2;
+  --muted-foreground: #4a5670;
+  --border: #d9dfe8;
+  --destructive: #c92a2a;
+  --bar: #14213d;
+  --on-bar: #ffffff;
+  /* Hat renkleri: her alanın bir rengi */
+  --line-yz: #c2255c;
+  --line-siber: #6741d9;
+  --line-ag: #0b7a6c;
+  --line-default: #14213d;
+  --line: var(--line-default);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary: #818cf8;
-    --on-primary: #1e1b4b;
-    --accent: #fb923c;
-    --success: #4ade80;
-    --background: #0b1020;
-    --card: #131a2e;
-    --foreground: #e2e8f0;
-    --muted: #1c2440;
-    --muted-foreground: #94a3b8;
-    --border: #27304d;
-    --destructive: #f87171;
+    --primary: #ffc233;
+    --on-primary: #14213d;
+    --accent: #ffb86b;
+    --signal: #ffc233;
+    --success: #3dd6bf;
+    --background: #0d1524;
+    --card: #15203a;
+    --foreground: #e7ebf3;
+    --muted: #1e2a46;
+    --muted-foreground: #9aa6bf;
+    --border: #2a3756;
+    --destructive: #ff8787;
+    --bar: #0a101d;
+    --on-bar: #e7ebf3;
+    --line-yz: #f06595;
+    --line-siber: #9775fa;
+    --line-ag: #38d9a9;
+    --line-default: #9aa6bf;
   }
 }
 
@@ -35,6 +51,7 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
+  --color-signal: var(--signal);
   --color-success: var(--success);
   --color-background: var(--background);
   --color-card: var(--card);
@@ -43,7 +60,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --font-sans: var(--font-jakarta);
+  --color-bar: var(--bar);
+  --color-on-bar: var(--on-bar);
+  --color-line: var(--line);
+  --font-sans: var(--font-overpass);
   --font-mono: var(--font-jetbrains);
 }
 
@@ -55,6 +75,15 @@ body {
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Hat üzerindeki "şu anki durak" halkası: yalnızca bir kez, dikkat çekmek için */
+@keyframes station-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--line) 45%, transparent); }
+  100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--line) 0%, transparent); }
+}
+.station-now {
+  animation: station-pulse 1.4s ease-out 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
