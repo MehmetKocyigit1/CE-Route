@@ -82,11 +82,11 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
       {step === 0 && (
         <div className="flex flex-col gap-6">
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-lg font-bold">Hedefin ne?</legend>
+            <legend className="mb-2 text-xl font-extrabold">Hedefin ne?</legend>
             {GOALS.map((g) => (
               <label
                 key={g}
-                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4 transition-colors ${goal === g ? "border-primary" : "border-border hover:border-primary/50"}`}
+                className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 transition-colors ${goal === g ? "border-primary" : "border-border hover:border-primary/50"}`}
               >
                 <input type="radio" name="goal" value={g} checked={goal === g} onChange={() => setGoal(g)} className="mt-1 size-4 accent-[var(--primary)]" />
                 <span>
@@ -116,7 +116,7 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
             </div>
           </div>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-lg font-bold">Hangi günler çalışacaksın?</legend>
+            <legend className="mb-2 text-xl font-extrabold">Hangi günler çalışacaksın?</legend>
             <div className="grid grid-cols-7 gap-1.5">
               {DAY_SHORT.map((d, i) => {
                 const on = studyDays.includes(i);
@@ -140,7 +140,7 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
       {step === 1 && (
         <div className="flex flex-col gap-4">
           <div>
-            <h2 className="text-lg font-bold">Bu konuları ne kadar biliyorsun?</h2>
+            <h2 className="text-xl font-extrabold">Bu konuları ne kadar biliyorsun?</h2>
             <p className="text-sm text-muted-foreground">
               Dürüst ol; &quot;rahatım&quot; dediğin konularda kısa bir kontrol sorusu soracağız. ({ratedCount}/{topics.length})
             </p>
@@ -183,7 +183,7 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
       {step === 2 && (
         <div className="flex flex-col gap-4">
           <div>
-            <h2 className="text-lg font-bold">Kısa kontrol</h2>
+            <h2 className="text-xl font-extrabold">Kısa kontrol</h2>
             <p className="text-sm text-muted-foreground">
               Rahat olduğunu söylediğin konulardan birkaç soru. Doğru cevaplarsan o konuyu plandan çıkarırız.
             </p>
@@ -221,7 +221,7 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
 
       {step === 3 && (
         <Card className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Hazır</h2>
+          <h2 className="text-xl font-extrabold">Hazır</h2>
           <ul className="flex flex-col gap-1 text-sm">
             <li>
               <span className="font-medium">Hedef:</span> {GOAL_LABEL[goal].title}
@@ -247,7 +247,7 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
         </p>
       )}
 
-      <div className="sticky bottom-16 z-10 flex gap-3 rounded-2xl border border-border bg-card/95 p-3 backdrop-blur md:bottom-4">
+      <div className="sticky bottom-16 z-10 flex gap-3 rounded-xl border border-border bg-card/95 p-3 backdrop-blur md:bottom-4">
         {step > 0 && (
           <Button type="button" variant="secondary" onClick={back} disabled={pending}>
             <ArrowLeft aria-hidden className="size-4" /> Geri

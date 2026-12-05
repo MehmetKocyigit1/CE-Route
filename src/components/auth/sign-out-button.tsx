@@ -9,7 +9,7 @@ export function SignOutButton() {
   const router = useRouter();
   return (
     <Button
-      variant="ghost"
+      variant="bar"
       aria-label="Çıkış yap"
       onClick={async () => {
         await authClient.signOut();

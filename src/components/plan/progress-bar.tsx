@@ -1,4 +1,4 @@
-export function ProgressBar({ value, label }: { value: number; label: string }) {
+export function ProgressBar({ value, label, tone = "success" }: { value: number; label: string; tone?: "success" | "line" }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
     <div className="flex flex-col gap-1.5">
@@ -12,9 +12,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2.5 overflow-hidden rounded-full bg-muted"
+        className="h-2 overflow-hidden rounded-full bg-muted"
       >
-        <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full ${tone === "line" ? "bg-line" : "bg-success"} transition-[width] duration-300`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

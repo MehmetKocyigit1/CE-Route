@@ -14,6 +14,7 @@ Son güncelleme: 2026-12-05
 - **Şu anki adım:** 1-8. adımlar bitti. 9. adım (yayına alma) Mehmet'in isteğiyle **ertelendi** (2026-12-05); şimdilik her şey yerelde kullanılıyor.
 - **Biten:** 1-8. adımlar (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir").
 - **Sıradaki iş:** Yayına alma ertelendi. İstenince 9. adım: önce veritabanı servisi seçilir (TiDB Cloud Starter önerildi), sonra Vercel.
+- **Son iş:** Arayüz "Metro hattı" tasarımıyla yenilendi (karar 11).
 - **Bekleyen kararlar:** MySQL servisi, yayına alma zamanı gelince (TiDB Cloud Starter ücretsiz; Aiven'in ücretsiz MySQL planı kalktı, en ucuzu 5 $/ay). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md), API anahtarı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).
 
@@ -114,7 +115,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 8 | İlk detaylanacak dallar | **Yapay Zekâ Ajanları, Üretken YZ/LLM Uygulamaları, Ağ Temelleri (CCNA)** (üçü birlikte) | — | 2026-12-05 |
 | 9 | ORM (veritabanı katmanı) | **Drizzle ORM** | TypeScript ile aynı dilde, hafif, Vercel'de hızlı; Better Auth ve TiDB/Aiven ile uyumlu (Prisma ve Kysely de sunuldu) | 2026-12-05 |
 | 10 | Veri modeli | Katalog (alan/dal/konu) repodaki dosyalardan seed ile dolar; kullanıcı tablolarının hepsinde `user_id` var. Ayrıntı: [VERI-MODELI.md](VERI-MODELI.md) | İçerik Git'te takip edilir; izolasyon her sorguda `user_id` ile | 2026-12-05 |
-| 11 | Arayüz tasarımı | UI UX Pro Max verilerinden seçilen tasarım sistemi: düz tasarım, indigo + turuncu + yeşil, Plus Jakarta Sans, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Eğitim + üretkenlik ürünü için önerilen stil | 2026-12-05 |
+| 11 | Arayüz tasarımı | **"Metro hattı"** (2026-12-05'te yenilendi): her alan bir hat rengi, yol haritası dikey metro hattı, konular durak; lacivert + tabela sarısı, Overpass yazı tipi, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Sitenin adındaki "Route" fikrini gösterir, ilerleme bir bakışta okunur, yeni alan yeni hat rengi alır. İlk sistem (UI UX Pro Max: indigo + Plus Jakarta Sans) sıradan bulundu; "mühendis defteri" ve "mevcudu cilalamak" yönleri de sunuldu | 2026-12-05 |
 | 12 | API anahtarı seçeneği | **Claude + ChatGPT, şifreli kayıt:** iki sağlayıcının anahtarı Ayarlar'dan girilir, AES-256-GCM ile şifreli saklanır; "YZ ile planı iyileştir" kayıtlı olanı kullanır | Kullanıcı anahtarı bir kez girer, anahtar veritabanında okunamaz | 2026-12-05 |
 | 13 | Yerel MCP bağlantısı | **Yerel komut + e-posta:** Claude uygulaması `npm run mcp` komutunu çalıştırır, hesap `CE_ROUTE_EMAIL` ile seçilir. Kişisel anahtar (`CE_ROUTE_TOKEN`) isteğe bağlı daha güvenli yol olarak kalır | En kolay kurulum; yalnızca kendi bilgisayarında kullanım için (bilgisayara erişen biri başka hesabı seçebilir) | 2026-12-05 |
 
@@ -163,6 +164,7 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 6. MCP sunucusu (önce yerel). *9 araç, yerel stdio sunucu (`npm run mcp`), hesap e-postayla seçilir (karar 13).*
 - [x] 7. Uzak MCP + OAuth. *Better Auth MCP eklentisi: `/api/mcp` adresi, giriş + izin sayfası, Ayarlar'da bağlı uygulamalar. Gerçek Claude/ChatGPT ile deneme yayına alınca (9. adım).*
 - [x] 8. API anahtarı seçeneği. *Claude ve OpenAI anahtarı şifreli kayıt (Ayarlar), plan sayfasında "YZ ile planı iyileştir"; öneri kurallarla denetlenir. Ayrıntı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).*
+- [x] Ek: Arayüz yenileme. *"Metro hattı" tasarımı: giriş sayfası, panel, keşfet, plan sayfasında hat çizimi; açık/koyu tema, telefon uyumu.*
 - [ ] 9. Yayına alma (Vercel + MySQL servisi). *Ertelendi (2026-12-05): şimdilik yerelde kullanılıyor.*
 
 ---
@@ -182,6 +184,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** Arayüz yenilendi (karar 11 değişti): "Metro hattı" tasarımı. Overpass yazı tipi, lacivert üst çubuk, tabela sarısı, alan başına hat rengi (`src/lib/line.ts`), plan sayfasında dikey hat (`RouteLine`), panelde küçük hat (`MiniRoute`), yeni giriş sayfası. `design-system/MASTER.md` yeniden yazıldı.
 - **2026-12-05:** Yayına alma (9. adım) ertelendi; veritabanı servisi seçimi de o zamana kaldı.
 - **2026-12-05:** Karar 12 (API anahtarı: Claude + ChatGPT, şifreli kayıt) ve karar 13 (yerel MCP: e-postayla hesap seçimi) eklendi. Yerel MCP sunucusu `CE_ROUTE_EMAIL` ile çalışır hale getirildi.
 - **2026-12-05:** 8. adım kodu: kullanıcı API anahtarları AES-256-GCM ile şifreli (`API_KEY_ENCRYPTION_SECRET`), Ayarlar'da anahtar ekleme/silme, plan sayfasında "YZ ile planı iyileştir" (Claude `claude-opus-5-5` veya OpenAI; yapılandırılmış JSON, sabit liste + ön koşul denetimi, en fazla 3 YZ görevi), `npm run ai:smoke`.

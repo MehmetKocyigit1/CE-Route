@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { Logo } from "@/components/layout/logo";
 import { ConsentButtons } from "@/components/oauth/consent-buttons";
 import { Card } from "@/components/ui/card";
 import { db } from "@/db";
@@ -25,9 +25,7 @@ export default async function IzinPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-12">
-      <Link href="/" className="text-lg font-bold text-primary">
-        CE-Route
-      </Link>
+      <Logo />
       <Card className="flex flex-col gap-5">
         <div className="flex items-start gap-3">
           <ShieldCheck aria-hidden className="mt-1 size-6 shrink-0 text-primary" />

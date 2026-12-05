@@ -22,7 +22,7 @@ export function ImprovePlanCard({
   return (
     <Card className="flex flex-col gap-4">
       <div>
-        <h2 className="flex items-center gap-2 text-lg font-bold">
+        <h2 className="flex items-center gap-2 text-xl font-extrabold">
           <Sparkles aria-hidden className="size-5 text-accent" /> YZ ile planı iyileştir
         </h2>
         <p className="text-sm text-muted-foreground">

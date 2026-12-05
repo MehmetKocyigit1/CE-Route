@@ -2,6 +2,7 @@
 
 import { CalendarClock, Check, Trash2 } from "lucide-react";
 import { useOptimistic, useTransition } from "react";
+import { lineStyle } from "@/lib/line";
 import { deleteTaskAction, postponeTaskAction, toggleTaskAction } from "@/app/(app)/plan/actions";
 
 export type TaskView = {
@@ -14,12 +15,15 @@ export type TaskView = {
   postponeCount: number;
 };
 
-export function TaskItem({ task, showTopic = true }: { task: TaskView; showTopic?: boolean }) {
+export function TaskItem({ task, showTopic = true, areaId }: { task: TaskView; showTopic?: boolean; areaId?: string }) {
   const [pending, start] = useTransition();
   const [done, setDone] = useOptimistic(task.status === "tamam");
 
   return (
-    <li className={`flex items-start gap-3 rounded-xl border border-border bg-card p-3 transition-opacity ${pending ? "opacity-70" : ""}`}>
+    <li
+      style={areaId ? lineStyle(areaId) : undefined}
+      className={`flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-opacity ${areaId ? "border-l-4 border-l-line" : ""} ${pending ? "opacity-70" : ""}`}
+    >
       <button
         type="button"
         role="checkbox"

@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { ProgressBar } from "@/components/plan/progress-bar";
+import { MiniRoute } from "@/components/route/mini-route";
+import { lineStyle } from "@/lib/line";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
@@ -16,21 +17,21 @@ export default async function PanelPage() {
   const [plans, todayTasks] = await Promise.all([getPlans(user.id), getDayTasks(user.id)]);
   const open = todayTasks.filter((t) => t.status !== "tamam").length;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <header>
-        <h1 className="text-2xl font-bold">Merhaba, {user.name}</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Merhaba, {user.name}</h1>
+        <p className="mt-1 text-muted-foreground">
           {formatDay(todayIso())} · {todayTasks.length === 0 ? "Bugün için görev yok." : open === 0 ? "Bugünün görevleri bitti, tebrikler!" : `Bugün ${open} görevin var.`}
         </p>
       </header>
       {todayTasks.length > 0 && (
         <section aria-labelledby="bugun" className="flex flex-col gap-3">
-          <h2 id="bugun" className="text-lg font-bold">
+          <h2 id="bugun" className="text-xl font-extrabold">
             Bugün
           </h2>
           <ul className="flex flex-col gap-2">
             {todayTasks.map((t) => (
-              <TaskItem key={t.id} task={{ ...t, topicTitle: t.planTopic?.topic.title ?? t.plan.branch.name }} />
+              <TaskItem key={t.id} areaId={t.plan.branch.areaId} task={{ ...t, topicTitle: t.planTopic?.topic.title ?? t.plan.branch.name }} />
             ))}
           </ul>
         </section>
@@ -42,21 +43,39 @@ export default async function PanelPage() {
         </Card>
       ) : (
         <section aria-labelledby="planlar" className="flex flex-col gap-3">
-          <h2 id="planlar" className="text-lg font-bold">
+          <h2 id="planlar" className="text-xl font-extrabold">
             Planların
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {plans.map((p) => {
               const active = p.topics.filter((t) => t.status !== "atlandi");
               const done = active.filter((t) => t.status === "bitti").length;
+              const current = active.find((t) => t.status === "devam") ?? active.find((t) => t.status === "bekliyor");
               return (
-                <li key={p.id}>
-                  <Link href={`/plan/${p.id}`} className="block rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary">
-                    <div className="mb-4 flex items-center justify-between gap-2">
-                      <h3 className="font-semibold">{p.branch.name}</h3>
-                      <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+                <li key={p.id} style={lineStyle(p.branch.areaId)}>
+                  <Link
+                    href={`/plan/${p.id}`}
+                    className="flex h-full flex-col gap-4 rounded-xl border-l-8 border-line bg-card p-5 shadow-[0_1px_0_var(--border)] transition-colors hover:bg-muted/50"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-lg font-extrabold leading-snug">{p.branch.name}</h3>
+                      <span className="shrink-0 font-extrabold text-line">
+                        {done} / {active.length}
+                      </span>
                     </div>
-                    <ProgressBar value={active.length ? done / active.length : 0} label={`${done} / ${active.length} konu`} />
+                    <MiniRoute states={p.topics.map((t) => t.status)} label={`${active.length} konunun ${done} tanesi bitti`} />
+                    <p className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+                      <span className="truncate">
+                        {current ? (
+                          <>
+                            Sıradaki durak: <span className="font-semibold text-foreground">{current.topic.title}</span>
+                          </>
+                        ) : (
+                          "Hattın sonuna geldin."
+                        )}
+                      </span>
+                      <ChevronRight aria-hidden className="size-4 shrink-0" />
+                    </p>
                   </Link>
                 </li>
               );

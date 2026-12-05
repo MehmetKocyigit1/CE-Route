@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { LEVEL_LABEL } from "@/content/catalog";
 import { getBranchWithTopics } from "@/lib/catalog";
 import { LEVELS } from "@/lib/constants";
+import { lineStyle } from "@/lib/line";
 
 export default async function DalPage({ params }: { params: Promise<{ dal: string }> }) {
   const { dal } = await params;
@@ -18,13 +19,16 @@ export default async function DalPage({ params }: { params: Promise<{ dal: strin
   const totalHours = branch.topics.filter((t) => !t.isOptional).reduce((s, t) => s + t.estimatedHours, 0);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8" style={lineStyle(branch.areaId)}>
       <Link href="/kesfet" className="flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden className="size-4" /> Tüm dallar
       </Link>
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-semibold text-primary">{branch.area.name}</p>
-        <h1 className="text-2xl font-bold sm:text-3xl">{branch.name}</h1>
+        <p className="flex items-center gap-2 text-sm font-bold text-line">
+          <span aria-hidden className="size-4 rounded-full border-4 border-line" />
+          {branch.area.name} hattı
+        </p>
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{branch.name}</h1>
         <p className="max-w-prose text-muted-foreground">{branch.shortDescription}</p>
         <div className="flex flex-wrap items-center gap-2">
           <PopularityBadge value={branch.popularity} />
@@ -57,7 +61,7 @@ export default async function DalPage({ params }: { params: Promise<{ dal: strin
         if (!topics.length) return null;
         return (
           <section key={level} aria-labelledby={`seviye-${level}`} className="flex flex-col gap-3">
-            <h2 id={`seviye-${level}`} className="text-lg font-bold">
+            <h2 id={`seviye-${level}`} className="text-xl font-extrabold">
               {LEVEL_LABEL[level]}
             </h2>
             <ol className="flex flex-col gap-3">

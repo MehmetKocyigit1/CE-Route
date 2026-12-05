@@ -1,48 +1,71 @@
-# CE-Route tasarım sistemi (ana kurallar)
+# CE-Route tasarım sistemi: "Metro hattı"
 
-Bu dosya [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) veri setinden
-(ürün tipleri, renk paletleri, yazı tipi eşleşmeleri, UX kuralları) seçilerek hazırlandı.
-Sayfa yaparken önce bu dosyaya bakılır.
+Sayfa yaparken önce bu dosyaya bakılır. (2026-12-05'te UI UX Pro Max'ten çıkan ilk sistemin yerine geldi;
+düzen, erişilebilirlik ve etkileşim kuralları o sistemden korunarak taşındı.)
 
-## Ürün tipi ve stil
-- Ürün tipi: **Eğitim uygulaması + üretkenlik aracı** (yol haritası, görev listesi, ilerleme takibi).
-- Stil: **Düz (flat) tasarım + küçük etkileşim animasyonları**. Sade, okunaklı, hızlı.
-- Kaçınılacaklar: ikon yerine emoji, yalnızca renkle anlatılan durumlar, 12px altı yazı,
-  sayfa kaydırınca yatay taşma, odak çerçevesini kaldırmak.
+## Fikir
+Sitenin adı "Route". Öğrenme yolu bir **metro hattı** gibi çizilir:
+- Her **alan bir hat**, her hattın kendi rengi var (Yapay Zekâ, Siber Güvenlik, Ağlar).
+- Bir dalın yol haritası o hattın üzerinde dikey bir çizgi, her **konu bir durak**.
+- Geçilen durak dolu ve tikli, şu anki durak büyük halka, sıradakiler boş halka, bilinen (atlanan) konular
+  küçük kesikli nokta.
+- Cesaret tek yerde: hat çizimi. Geri kalan her şey sade ve düzenli.
 
 ## Renkler (anlamsal isimlerle; bileşende ham hex yazılmaz)
 | Token | Açık tema | Koyu tema | Kullanım |
 |---|---|---|---|
-| primary | #4F46E5 | #818CF8 | Ana buton, bağlantı, seçili öğe |
-| on-primary | #FFFFFF | #1E1B4B | Ana buton yazısı |
-| accent | #EA580C | #FB923C | Vurgu, "popüler" etiketi |
-| success | #16A34A | #4ADE80 | Tamamlanan görev, ilerleme |
-| background | #F8FAFC | #0B1020 | Sayfa zemini |
-| card | #FFFFFF | #131A2E | Kartlar |
-| foreground | #1E1B4B | #E2E8F0 | Ana yazı |
-| muted | #EEF2FF | #1C2440 | Pasif zemin |
-| muted-foreground | #475569 | #94A3B8 | İkincil yazı |
-| border | #E2E8F0 | #27304D | Çizgiler |
-| destructive | #DC2626 | #F87171 | Silme, hata |
+| primary | #14213D | #FFC233 | Ana buton, bağlantı, seçili öğe |
+| on-primary | #FFFFFF | #14213D | Ana buton yazısı |
+| signal | #FFB400 | #FFC233 | Tabela sarısı: logo halkası, aktif menü çizgisi, giriş sayfası hattı. Yalnız süs/işaret, yazı rengi değil |
+| accent | #9A5B00 | #FFB86B | "Çok popüler" etiketi |
+| success | #0B7A6C | #3DD6BF | Tamamlanan görev |
+| bar / on-bar | #14213D / #FFFFFF | #0A101D / #E7EBF3 | Üst çubuk ve giriş sayfası başı (iki temada da koyu) |
+| background | #F3F5F8 | #0D1524 | Sayfa zemini |
+| card | #FFFFFF | #15203A | Kartlar |
+| foreground | #14213D | #E7EBF3 | Ana yazı |
+| muted / muted-foreground | #E8ECF2 / #4A5670 | #1E2A46 / #9AA6BF | Pasif zemin / ikincil yazı |
+| border | #D9DFE8 | #2A3756 | Çizgiler |
+| destructive | #C92A2A | #FF8787 | Silme, hata |
 
-Kaynak: "Educational App" paleti (indigo + turuncu) + "Language Learning" paletindeki ilerleme yeşili.
+### Hat renkleri
+| Alan | Açık | Koyu |
+|---|---|---|
+| Yapay Zekâ (`--line-yz`) | #C2255C | #F06595 |
+| Siber Güvenlik (`--line-siber`) | #6741D9 | #9775FA |
+| Ağlar (`--line-ag`) | #0B7A6C | #38D9A9 |
+| Tanımsız yeni alan (`--line-default`) | #14213D | #9AA6BF |
+
+Kullanım: öğeye `style={lineStyle(areaId)}` verilir (`src/lib/line.ts`), içinde `bg-line`, `text-line`,
+`border-line` sınıfları o hattın rengini alır. **Yeni alan eklenince** `src/lib/line.ts` ve `globals.css`'e
+bir renk eklenir; eklenmezse varsayılan renk kullanılır, hiçbir şey bozulmaz.
 
 ## Yazı tipi
-- **Plus Jakarta Sans** (Friendly SaaS eşleşmesi; Türkçe karakter destekli, `latin-ext`).
+- **Overpass** (otoyol tabelası yazısından türetilmiş; Türkçe karakter destekli, `latin-ext`). Tek aile.
+- Başlıklar `font-extrabold` + `tracking-tight`; sayfa başlığı 30/36px, giriş sayfasında 36/60px.
 - Gövde 16px, satır yüksekliği 1.5. Kod için JetBrains Mono.
+- Kaçınılacaklar: büyük harfli etiketler, başlıklarda tek kelimeyi renklendirmek.
+
+## Bileşenler
+- `RouteLine` (`src/components/route/route-line.tsx`): plan sayfasındaki dikey hat.
+- `MiniRoute`: panel kartındaki küçük yatay hat (her nokta bir konu).
+- `Logo`: sarı durak halkası + "CE-Route".
+- Kartlar `rounded-xl`, butonlar `rounded-lg` ve kalın yazı. Hatta ait kartın üstünde ya da solunda hat
+  renginde kalın kenar.
 
 ## Boşluk ve düzen
 - 4/8px ritmi; bölüm aralıkları 16/24/32/48.
 - Önce telefon (375px), sonra `sm`, `md`, `lg` kırılımları. Uzun metin en fazla ~70 karakter genişlik.
-- Telefonda alt gezinme çubuğu (en fazla 5 öğe), masaüstünde üst menü.
+- Telefonda alt gezinme çubuğu (en fazla 5 öğe; aktif öğenin üstünde sarı çizgi), masaüstünde koyu üst çubuk.
 
 ## Etkileşim
 - Dokunma alanı en az 44x44px.
-- Geçişler 150–200ms; `prefers-reduced-motion` açıksa animasyon yok.
+- Geçişler 150–200ms. Kendiliğinden hareket yalnız bir yerde: "şu anki durak" halkası sayfa açılınca iki
+  kez nabız atar. `prefers-reduced-motion` açıksa animasyon yok.
 - Her butonun yüklenme/devre dışı hâli görünür olmalı.
 
 ## Erişilebilirlik
-- Metin kontrastı en az 4.5:1 (iki temada da).
+- Metin kontrastı en az 4.5:1 (iki temada da). Sarı (`signal`) yazı rengi olarak kullanılmaz.
+- Durak durumu yalnız renkle anlatılmaz: şekil (dolu/boş/kesikli), tik işareti ve ekran okuyucu metni de var.
 - Form alanlarında görünür etiket; hata mesajı alanın hemen altında.
 - İkon tek başına buton ise `aria-label` şart; yazının yanındaki ikon `aria-hidden`.
 - İkon seti: lucide-react (tek aile, 2px çizgi).

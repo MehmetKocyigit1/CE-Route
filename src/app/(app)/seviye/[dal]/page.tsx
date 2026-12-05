@@ -27,7 +27,7 @@ export default async function SeviyePage({ params }: { params: Promise<{ dal: st
       </Link>
       <header>
         <p className="text-sm font-semibold text-primary">Seviye tespiti</p>
-        <h1 className="text-2xl font-bold">{branch.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{branch.name}</h1>
       </header>
       <AssessmentWizard branchId={branch.id} topics={topics} />
     </div>
