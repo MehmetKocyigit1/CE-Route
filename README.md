@@ -27,6 +27,8 @@ npm run dev                   # http://localhost:3000
 | `npm run db:generate` | Şema değişince yeni migration üretir |
 | `npm run db:migrate` | Migration'ları veritabanına uygular |
 | `npm run db:seed` | Alan, dal ve konu içeriğini veritabanına yükler |
+| `npm run mcp` | Yerel MCP sunucusu (Claude uygulaması çalıştırır, bkz. docs/MCP.md) |
+| `npm run mcp:smoke` | MCP sunucusunu uçtan uca dener |
 | `npm run db:studio` | Veritabanını tarayıcıda gösterir |
 
 ## Klasörler
@@ -35,6 +37,7 @@ npm run dev                   # http://localhost:3000
 - `src/db` — veritabanı bağlantısı ve şema
 - `src/lib/auth.ts` — hesap sistemi (Better Auth); `getSession()` / `requireUser()`
 - `src/components` — arayüz bileşenleri
+- `src/mcp` — MCP sunucusu ve araçları
 - `src/content` — alanlar, dallar ve konu listeleri (içerik burada yazılır)
 - `scripts/` — seed gibi yardımcı komutlar
 - `drizzle/` — migration dosyaları

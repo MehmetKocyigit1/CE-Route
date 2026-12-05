@@ -101,3 +101,62 @@ export async function createPlanFromAssessment(input: AssessmentInput) {
   });
   return planId;
 }
+
+/**
+ * Planı sabit konu listesi içinden yeniden düzenler (YZ veya kullanıcı):
+ * - order: plandaki konuların yeni sırası (dalın konu kimlikleri). Listede olmayan dal konuları
+ *   plana eklenebilir; plandaki ama listede olmayan konular "atlandi" yapılır.
+ * - Ön koşullar her zaman konudan önce gelmeli (ya da bitmiş/atlanmış olmalı).
+ */
+export async function reorderPlan(userId: string, planId: string, order: string[]) {
+  const p = await db.query.plan.findFirst({
+    where: and(eq(plan.id, planId), eq(plan.userId, userId)),
+    with: { topics: true },
+  });
+  if (!p) throw new Error("Plan bulunamadı");
+  const branchTopics = await db.query.topic.findMany({ where: eq(topic.branchId, p.branchId) });
+  const valid = new Set(branchTopics.map((t) => t.id));
+  const unknown = order.filter((id) => !valid.has(id));
+  if (unknown.length) throw new Error(`Bu dalda olmayan konu: ${unknown.join(", ")}. Yalnızca dalın sabit konu listesi kullanılabilir.`);
+  if (new Set(order).size !== order.length) throw new Error("Aynı konu iki kez yazılmış");
+
+  const prereqs = await db
+    .select()
+    .from(topicPrerequisite)
+    .where(inArray(topicPrerequisite.topicId, [...valid]));
+  const existing = new Map(p.topics.map((t) => [t.topicId, t]));
+  const finished = new Set(p.topics.filter((t) => t.status === "bitti").map((t) => t.topicId));
+  const seen = new Set<string>();
+  for (const id of order) {
+    const missing = prereqs
+      .filter((x) => x.topicId === id)
+      .map((x) => x.prerequisiteId)
+      .filter((pre) => !seen.has(pre) && !finished.has(pre) && existing.get(pre)?.status !== "atlandi");
+    if (missing.length) throw new Error(`'${id}' konusunun ön koşulu önce gelmeli: ${missing.join(", ")}`);
+    seen.add(id);
+  }
+
+  const byId = new Map(branchTopics.map((t) => [t.id, t]));
+  await db.transaction(async (tx) => {
+    for (const [i, id] of order.entries()) {
+      const cur = existing.get(id);
+      if (cur) {
+        await tx
+          .update(planTopic)
+          .set({ position: i, status: cur.status === "atlandi" ? "bekliyor" : cur.status })
+          .where(and(eq(planTopic.id, cur.id), eq(planTopic.userId, userId)));
+      } else {
+        await tx.insert(planTopic).values({ planId, userId, topicId: id, position: i, plannedHours: byId.get(id)!.estimatedHours });
+      }
+    }
+    let pos = order.length;
+    for (const cur of p.topics) {
+      if (order.includes(cur.topicId)) continue;
+      await tx
+        .update(planTopic)
+        .set({ position: pos++, status: cur.status === "bitti" ? "bitti" : "atlandi" })
+        .where(and(eq(planTopic.id, cur.id), eq(planTopic.userId, userId)));
+    }
+  });
+  return getPlan(userId, planId);
+}

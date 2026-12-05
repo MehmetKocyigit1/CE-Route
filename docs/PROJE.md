@@ -11,11 +11,11 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 6. MCP sunucusu (önce yerel)
-- **Biten:** 1-5. adımlar (iskelet ve veri modeli, hesap sistemi, katalog, seviye tespiti, görevler ve haftalık takip).
-- **Sıradaki iş:** Planlanan 8 MCP aracını yazmak ve Claude uygulamasına yerelden bağlamak.
-- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; Mehmet'in gözden geçirmesi bekleniyor.
-- **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md).
+- **Şu anki adım:** 6. MCP sunucusu (önce yerel), PR açık, Mehmet'in bağlantı yöntemi seçimi bekleniyor
+- **Biten:** 1-5. adımlar. 6. adımın kodu hazır (9 araç, kişisel anahtar, yerel stdio sunucu).
+- **Sıradaki iş:** 7. adım: uzak MCP + OAuth.
+- **Bekleyen kararlar:** Yerel MCP bağlantı yöntemi (önerilen: yerel komut + kişisel anahtar). MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
+- **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md).
 
 ---
 
@@ -132,15 +132,16 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 - Haftalık kontrol: biten/kalan/ertelenen sayıları, öneri (%90+ → süreyi artır, %60 altı → azalt), not ve yeni haftalık saat. "Haftayı kapat" özeti kaydeder ve sonraki haftayı planlar.
 - Kullanıcı kendi görevini ekleyip silebilir; plandan gelen görevler silinmez, ertelenir. Kod: `src/lib/scheduler.ts`, `src/lib/tasks.ts`.
 
-### Planlanan MCP araçları (taslak)
-1. Planı ve seviyeyi getir
-2. Bu haftanın görevlerini getir
-3. Görevi tamamlandı olarak işaretle
-4. Görev ekle
-5. Görevi ertele
-6. Haftalık özeti getir
-7. Planı sabit konu listesi içinden yeniden düzenle
-8. Dal ve konu listesini getir
+### MCP araçları (6. adımda yazıldı, ayrıntı: [MCP.md](MCP.md))
+1. `plan_getir`: planı ve seviyeyi getir
+2. `haftalik_gorevler`: bu haftanın görevlerini getir
+3. `bugunun_gorevleri`: bugünün görevleri (tüm planlar)
+4. `gorevi_tamamla`: görevi tamamlandı olarak işaretle
+5. `gorev_ekle`: görev ekle
+6. `gorevi_ertele`: görevi ertele
+7. `haftalik_ozet`: haftalık özeti getir / haftayı kapat
+8. `plani_duzenle`: planı sabit konu listesi içinden yeniden düzenle
+9. `dal_listesi`: dal ve konu listesini getir
 
 ### Henüz karar verilmemiş konular
 - MySQL servisi: TiDB Cloud mı, Aiven mı?
@@ -179,6 +180,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 6. adım kodu: 9 MCP aracı (`src/mcp/server.ts`), yerel stdio sunucu (`npm run mcp`), kişisel erişim anahtarı (`access_token` tablosu, Ayarlar sayfası), uçtan uca deneme betiği (`npm run mcp:smoke`).
 - **2026-12-05:** 5. adım bitti: haftalık görev dağıtıcı ve testleri, plan sayfasında haftalık görünüm (önceki/sonraki hafta), görev işaretleme/erteleme/ekleme/silme, haftalık kontrol ve geçmiş haftalar, panelde bugünün görevleri. `task` tablosuna `subtask_index` ve `postpone_count` eklendi.
 - **2026-12-05:** 4. adım bitti: seviye tespiti sihirbazı (/seviye/[dal]), kural tabanlı planlayıcı ve testleri, plan sayfası (/plan/[id]), panelde plan listesi.
 - **2026-12-05:** 3. adım bitti: 3 alan ve 24 dallık katalog (açıklama + popülerlik), ⭐ üç dalın konu listeleri (ön koşul, süre, alt adımlar, kaynaklar, kontrol soruları), `npm run db:seed` komutu, /kesfet ve /kesfet/[dal] sayfaları. CCNA listesi v2.0 sınav konularına göre (v2.0, 3 Şubat 2027'den itibaren geçerli).

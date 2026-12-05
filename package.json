@@ -12,9 +12,12 @@
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
     "db:seed": "tsx scripts/seed.ts",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "mcp": "tsx --conditions=react-server scripts/mcp-stdio.mts",
+    "mcp:smoke": "tsx scripts/mcp-smoke.mts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.87.0",

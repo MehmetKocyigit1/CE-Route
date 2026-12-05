@@ -371,6 +371,24 @@ export const apiKey = mysqlTable(
   (t) => [uniqueIndex("api_key_user_provider").on(t.userId, t.provider)],
 );
 
+/** Yerel MCP için kişisel erişim anahtarı. Anahtarın kendisi değil, SHA-256 özeti saklanır. */
+export const accessToken = mysqlTable(
+  "access_token",
+  {
+    id: id().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 80 }).notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    /** Ekranda tanımak için ilk karakterler (ör. "cer_ab12") */
+    prefix: varchar("prefix", { length: 12 }).notNull(),
+    lastUsedAt: timestamp("last_used_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("access_token_user_idx").on(t.userId)],
+);
+
 /* ------------------------------------------------------------------ */
 /* İlişkiler                                                           */
 /* ------------------------------------------------------------------ */
