@@ -1,7 +1,35 @@
 # CE-Route
 
-Bilgisayar mühendisliği öğrencileri için kişisel öğrenme yol haritası ve takip platformu.
+Bilgisayar mühendisliği öğrencileri için kişisel öğrenme yol haritası ve haftalık takip platformu.
+Proje planı ve kararlar: [docs/PROJE.md](docs/PROJE.md).
 
-Proje fikri, mevcut durum, alınan kararlar ve yapılacaklar: [docs/PROJE.md](docs/PROJE.md)
+## Yerelde çalıştırma
 
-Her işe başlamadan önce bu dosya kontrol edilir.
+Gerekenler: Node.js 22+, Docker.
+
+```bash
+npm install
+cp .env.example .env          # ayarları kopyala
+docker compose up -d          # yerel MySQL'i başlat
+npm run db:migrate            # tabloları oluştur
+npm run dev                   # http://localhost:3000
+```
+
+## Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build` | Üretim derlemesi |
+| `npm run lint` / `npm run typecheck` | Kod kontrolü |
+| `npm run db:generate` | Şema değişince yeni migration üretir |
+| `npm run db:migrate` | Migration'ları veritabanına uygular |
+| `npm run db:studio` | Veritabanını tarayıcıda gösterir |
+
+## Klasörler
+
+- `src/app` — sayfalar ve API uçları (Next.js App Router)
+- `src/db` — veritabanı bağlantısı ve şema
+- `drizzle/` — migration dosyaları
+- `design-system/` — renk, yazı tipi ve arayüz kuralları
+- `docs/` — proje planı ve veri modeli

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Tasarım tokenları: design-system/MASTER.md */
+:root {
+  --primary: #4f46e5;
+  --on-primary: #ffffff;
+  --accent: #ea580c;
+  --success: #16a34a;
+  --background: #f8fafc;
+  --card: #ffffff;
+  --foreground: #1e1b4b;
+  --muted: #eef2ff;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --destructive: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #818cf8;
+    --on-primary: #1e1b4b;
+    --accent: #fb923c;
+    --success: #4ade80;
+    --background: #0b1020;
+    --card: #131a2e;
+    --foreground: #e2e8f0;
+    --muted: #1c2440;
+    --muted-foreground: #94a3b8;
+    --border: #27304d;
+    --destructive: #f87171;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
