@@ -1,6 +1,6 @@
 /**
  * Yerel MCP sunucusunu uçtan uca dener: sunucuyu başlatır, araçları listeler, birkaç aracı çağırır.
- * Çalıştırma: CE_ROUTE_TOKEN=cer_... npm run mcp:smoke
+ * Çalıştırma: CE_ROUTE_EMAIL=sen@ornek.com npm run mcp:smoke (ya da CE_ROUTE_TOKEN=cer_...)
  */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";

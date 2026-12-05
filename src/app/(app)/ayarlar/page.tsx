@@ -63,8 +63,9 @@ export default async function AyarlarPage() {
             Yapay zekâ bağlantısı (yerel MCP)
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">
-            Claude masaüstü uygulamasını planına bağlamak için bir kişisel anahtar oluştur. Anahtar sadece senin
-            verine erişir; istediğin zaman silebilirsin.
+            Siteyi kendi bilgisayarında çalıştırıyorsan Claude masaüstü uygulaması planına hesabının e-postasıyla
+            bağlanır (aşağıdaki örnek). Bu yol yalnızca kendi bilgisayarın içindir. İstersen e-posta yerine kişisel
+            anahtar da kullanabilirsin; anahtar sadece senin verine erişir ve istediğin zaman silinebilir.
           </p>
         </div>
         <Card className="flex flex-col gap-6">
@@ -91,7 +92,7 @@ export default async function AyarlarPage() {
           <ol className="list-inside list-decimal space-y-1 text-sm text-muted-foreground">
             <li>Claude uygulamasında Ayarlar → Geliştirici → Yapılandırmayı düzenle&apos;yi aç.</li>
             <li>
-              <code className="font-mono">claude_desktop_config.json</code> dosyasına aşağıdakini ekle, anahtarı yapıştır.
+              <code className="font-mono">claude_desktop_config.json</code> dosyasına aşağıdakini ekle (anahtarla bağlanacaksan <code className="font-mono">CE_ROUTE_EMAIL</code> yerine <code className="font-mono">CE_ROUTE_TOKEN</code> yaz).
             </li>
             <li>Claude uygulamasını yeniden başlat.</li>
           </ol>
@@ -101,7 +102,7 @@ export default async function AyarlarPage() {
     "ce-route": {
       "command": "npm",
       "args": ["run", "--silent", "--prefix", "${projectDir}", "mcp"],
-      "env": { "CE_ROUTE_TOKEN": "cer_..." }
+      "env": { "CE_ROUTE_EMAIL": "${user.email}" }
     }
   }
 }`}

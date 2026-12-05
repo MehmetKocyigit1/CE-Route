@@ -21,8 +21,14 @@ içinde; her araç yalnızca anahtarın sahibi olan kullanıcının verisine eri
 
 ## Yerel kurulum (Claude masaüstü)
 
-1. Siteyi yerelde çalıştır, giriş yap, **Ayarlar → Yapay zekâ bağlantısı**'ndan bir anahtar oluştur
-   (`cer_` ile başlar, sadece bir kez gösterilir; veritabanında yalnızca SHA-256 özeti tutulur).
+Karar 13: yerel sunucu hesabı **e-postayla** seçer (`CE_ROUTE_EMAIL`).
+
+> ⚠️ Bu yol yalnızca kendi bilgisayarında, kendi veritabanınla kullanım içindir. Bilgisayara erişen biri
+> başka bir e-posta yazarak o hesabın verisini okuyabilir. Daha güvenli seçenek olarak kişisel anahtar
+> (`CE_ROUTE_TOKEN`, Ayarlar'dan oluşturulur, `cer_` ile başlar, veritabanında yalnızca SHA-256 özeti tutulur)
+> hâlâ desteklenir; ikisi birden yazılırsa anahtar kullanılır.
+
+1. Siteyi yerelde çalıştır ve bir hesap aç.
 2. Claude uygulamasında **Ayarlar → Geliştirici → Yapılandırmayı düzenle** ile `claude_desktop_config.json` dosyasına ekle:
 
 ```json
@@ -31,7 +37,7 @@ içinde; her araç yalnızca anahtarın sahibi olan kullanıcının verisine eri
     "ce-route": {
       "command": "npm",
       "args": ["run", "--silent", "--prefix", "/CE-Route/klasorunun/tam/yolu", "mcp"],
-      "env": { "CE_ROUTE_TOKEN": "cer_..." }
+      "env": { "CE_ROUTE_EMAIL": "sen@ornek.com" }
     }
   }
 }
@@ -39,7 +45,7 @@ içinde; her araç yalnızca anahtarın sahibi olan kullanıcının verisine eri
 
 3. Claude'u yeniden başlat. MySQL'in (`docker compose up -d`) açık olması gerekir; Next.js sunucusu gerekmez.
 
-Claude Code için: `claude mcp add ce-route -e CE_ROUTE_TOKEN=cer_... -- npm run --silent --prefix /yol/CE-Route mcp`
+Claude Code için: `claude mcp add ce-route -e CE_ROUTE_EMAIL=sen@ornek.com -- npm run --silent --prefix /yol/CE-Route mcp`
 
 ## Uzak kurulum (internetteki kullanıcılar, OAuth)
 
@@ -69,7 +75,7 @@ Yerelde akış `npm run dev` açıkken bir OAuth test betiğiyle uçtan uca dene
 ## Deneme
 
 ```bash
-CE_ROUTE_TOKEN=cer_... npm run mcp:smoke
+CE_ROUTE_EMAIL=sen@ornek.com npm run mcp:smoke   # ya da CE_ROUTE_TOKEN=cer_...
 ```
 
 Sunucuyu başlatır, araçları listeler, görev ekleyip tamamlar ve izolasyon kontrollerini yapar.

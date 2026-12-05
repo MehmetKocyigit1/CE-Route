@@ -11,10 +11,10 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 8. API anahtarı seçeneği (kod hazır ve yerelde test edildi). 6-8. adımların PR'ı (#7) yerel MCP bağlantı yöntemi seçimini bekliyor.
+- **Şu anki adım:** 1-8. adımlar bitti. 9. adım (yayına alma) Mehmet'in isteğiyle **ertelendi** (2026-12-05); şimdilik her şey yerelde kullanılıyor.
 - **Biten:** 1-5. adımlar. 6, 7 ve 8. adımların kodu hazır (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir").
-- **Sıradaki iş:** 9. adım: yayına alma (Vercel + MySQL servisi).
-- **Bekleyen kararlar:** Yerel MCP bağlantı yöntemi (önerilen: yerel komut + kişisel anahtar). MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
+- **Sıradaki iş:** Yayına alma ertelendi. İstenince 9. adım: önce veritabanı servisi seçilir (TiDB Cloud Starter önerildi), sonra Vercel.
+- **Bekleyen kararlar:** MySQL servisi, yayına alma zamanı gelince (TiDB Cloud Starter ücretsiz; Aiven'in ücretsiz MySQL planı kalktı, en ucuzu 5 $/ay). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md), API anahtarı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).
 
 ---
@@ -116,6 +116,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 10 | Veri modeli | Katalog (alan/dal/konu) repodaki dosyalardan seed ile dolar; kullanıcı tablolarının hepsinde `user_id` var. Ayrıntı: [VERI-MODELI.md](VERI-MODELI.md) | İçerik Git'te takip edilir; izolasyon her sorguda `user_id` ile | 2026-12-05 |
 | 11 | Arayüz tasarımı | UI UX Pro Max verilerinden seçilen tasarım sistemi: düz tasarım, indigo + turuncu + yeşil, Plus Jakarta Sans, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Eğitim + üretkenlik ürünü için önerilen stil | 2026-12-05 |
 | 12 | API anahtarı seçeneği | **Claude + ChatGPT, şifreli kayıt:** iki sağlayıcının anahtarı Ayarlar'dan girilir, AES-256-GCM ile şifreli saklanır; "YZ ile planı iyileştir" kayıtlı olanı kullanır | Kullanıcı anahtarı bir kez girer, anahtar veritabanında okunamaz | 2026-12-05 |
+| 13 | Yerel MCP bağlantısı | **Yerel komut + e-posta:** Claude uygulaması `npm run mcp` komutunu çalıştırır, hesap `CE_ROUTE_EMAIL` ile seçilir. Kişisel anahtar (`CE_ROUTE_TOKEN`) isteğe bağlı daha güvenli yol olarak kalır | En kolay kurulum; yalnızca kendi bilgisayarında kullanım için (bilgisayara erişen biri başka hesabı seçebilir) | 2026-12-05 |
 
 ### Seviye tespiti ve plan kuralları (4. adımda uygulandı)
 - Öz değerlendirme: 0 hiç bilmiyorum, 1 biraz, 2 rahatım, 3 çok iyi.
@@ -159,10 +160,10 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal). *YZ Ajanları 15, LLM 12, CCNA 15 konu; içerik `src/content/` altında.*
 - [x] 4. Seviye tespiti. *4 adımlı sihirbaz: hedef + haftalık saat/günler, öz değerlendirme, kontrol soruları, özet → plan.*
 - [x] 5. Görev listesi, haftalık takip ve ilerleme özeti. *Haftalık görev dağıtma, işaretleme, erteleme, görev ekleme, haftalık kontrol.*
-- [x] 6. MCP sunucusu (önce yerel). *9 araç, kişisel anahtarla yerel stdio sunucu (`npm run mcp`).*
+- [x] 6. MCP sunucusu (önce yerel). *9 araç, yerel stdio sunucu (`npm run mcp`), hesap e-postayla seçilir (karar 13).*
 - [x] 7. Uzak MCP + OAuth. *Better Auth MCP eklentisi: `/api/mcp` adresi, giriş + izin sayfası, Ayarlar'da bağlı uygulamalar. Gerçek Claude/ChatGPT ile deneme yayına alınca (9. adım).*
 - [x] 8. API anahtarı seçeneği. *Claude ve OpenAI anahtarı şifreli kayıt (Ayarlar), plan sayfasında "YZ ile planı iyileştir"; öneri kurallarla denetlenir. Ayrıntı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).*
-- [ ] 9. Yayına alma (Vercel + MySQL servisi)
+- [ ] 9. Yayına alma (Vercel + MySQL servisi). *Ertelendi (2026-12-05): şimdilik yerelde kullanılıyor.*
 
 ---
 
@@ -181,6 +182,8 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** Yayına alma (9. adım) ertelendi; veritabanı servisi seçimi de o zamana kaldı.
+- **2026-12-05:** Karar 12 (API anahtarı: Claude + ChatGPT, şifreli kayıt) ve karar 13 (yerel MCP: e-postayla hesap seçimi) eklendi. Yerel MCP sunucusu `CE_ROUTE_EMAIL` ile çalışır hale getirildi.
 - **2026-12-05:** 8. adım kodu: kullanıcı API anahtarları AES-256-GCM ile şifreli (`API_KEY_ENCRYPTION_SECRET`), Ayarlar'da anahtar ekleme/silme, plan sayfasında "YZ ile planı iyileştir" (Claude `claude-opus-5-5` veya OpenAI; yapılandırılmış JSON, sabit liste + ön koşul denetimi, en fazla 3 YZ görevi), `npm run ai:smoke`.
 - **2026-12-05:** 7. adım kodu: uzak MCP adresi (`/api/mcp`, Streamable HTTP), OAuth 2.1 (Better Auth `mcp` eklentisi: dinamik istemci kaydı, PKCE, 1 saatlik erişim anahtarı), keşif adresleri (`/.well-known/...`), izin sayfası (`/izin`), Ayarlar'da bağlı uygulamalar ve bağlantıyı kaldırma. OAuth tabloları eklendi.
 - **2026-12-05:** 6. adım kodu: 9 MCP aracı (`src/mcp/server.ts`), yerel stdio sunucu (`npm run mcp`), kişisel erişim anahtarı (`access_token` tablosu, Ayarlar sayfası), uçtan uca deneme betiği (`npm run mcp:smoke`).

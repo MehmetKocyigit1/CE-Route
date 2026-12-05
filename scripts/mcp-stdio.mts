@@ -1,6 +1,6 @@
 /**
  * Yerel MCP sunucusu (stdio). Claude masaüstü uygulaması bu komutu çalıştırır.
- * Çalıştırma: npm run mcp  (CE_ROUTE_TOKEN ortam değişkeni gerekli)
+ * Çalıştırma: npm run mcp  (CE_ROUTE_EMAIL ya da CE_ROUTE_TOKEN ortam değişkeni gerekli)
  * Not: stdout MCP mesajlarına ayrılmıştır; loglar stderr'e yazılır.
  */
 import { config } from "dotenv";
