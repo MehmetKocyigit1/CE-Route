@@ -12,6 +12,7 @@ npm install
 cp .env.example .env          # ayarları kopyala
 docker compose up -d          # yerel MySQL'i başlat
 npm run db:migrate            # tabloları oluştur
+npm run db:seed               # alan/dal/konu içeriğini yükle
 npm run dev                   # http://localhost:3000
 ```
 
@@ -24,6 +25,7 @@ npm run dev                   # http://localhost:3000
 | `npm run lint` / `npm run typecheck` | Kod kontrolü |
 | `npm run db:generate` | Şema değişince yeni migration üretir |
 | `npm run db:migrate` | Migration'ları veritabanına uygular |
+| `npm run db:seed` | Alan, dal ve konu içeriğini veritabanına yükler |
 | `npm run db:studio` | Veritabanını tarayıcıda gösterir |
 
 ## Klasörler
@@ -32,6 +34,8 @@ npm run dev                   # http://localhost:3000
 - `src/db` — veritabanı bağlantısı ve şema
 - `src/lib/auth.ts` — hesap sistemi (Better Auth); `getSession()` / `requireUser()`
 - `src/components` — arayüz bileşenleri
+- `src/content` — alanlar, dallar ve konu listeleri (içerik burada yazılır)
+- `scripts/` — seed gibi yardımcı komutlar
 - `drizzle/` — migration dosyaları
 - `design-system/` — renk, yazı tipi ve arayüz kuralları
 - `docs/` — proje planı ve veri modeli
