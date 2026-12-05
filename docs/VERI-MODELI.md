@@ -53,3 +53,9 @@ erDiagram
 - Katalog tablolarında kimlik okunabilir metin: `yz-ajanlari`, `yz-ajanlari.arac-kullanimi`.
   Hem içerik dosyalarında hem MCP araçlarında anlaşılır olsun diye.
 - Kullanıcı verisinde kimlik rastgele UUID (tahmin edilemesin diye).
+
+## Yeni dal veya konu eklemek
+
+1. `src/content/catalog.ts` içine dalın satırını ekle (alan, ad, kısa açıklama, popülerlik).
+2. Konu listesi hazırsa `src/content/branches/<dal-id>.ts` dosyasını oluştur ve `src/content/index.ts` içindeki listeye ekle.
+3. `npm run db:seed` çalıştır. Komut önce içeriği kontrol eder (olmayan ön koşul, döngü, hatalı soru), sonra veritabanını günceller. Kullanıcı verisine dokunmaz.

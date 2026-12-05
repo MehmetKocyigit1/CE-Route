@@ -1,10 +1,13 @@
 "use client";
 
-import { LayoutDashboard } from "lucide-react";
+import { Compass, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export const navItems = [{ href: "/panel", label: "Panel", icon: LayoutDashboard }];
+export const navItems = [
+  { href: "/panel", label: "Panel", icon: LayoutDashboard },
+  { href: "/kesfet", label: "Keşfet", icon: Compass },
+];
 
 /** Masaüstünde üst menü, telefonda alttaki sabit çubuk */
 export function AppNav({ variant }: { variant: "top" | "bottom" }) {

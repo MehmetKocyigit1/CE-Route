@@ -11,10 +11,10 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 3. Alan/dal seçimi + yol haritası içeriği
-- **Biten:** 1. adım (iskelet, veri modeli), 2. adım (Better Auth ile kayıt, giriş, çıkış, korumalı panel).
-- **Sıradaki iş:** Alan/dal kataloğu, ilk üç dalın konu listeleri ve dal seçim sayfaları.
-- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda), ilk üç dalın konu listeleri (3. adımda taslak sunulacak).
+- **Şu anki adım:** 4. Seviye tespiti
+- **Biten:** 1. adım (iskelet, veri modeli), 2. adım (hesap sistemi), 3. adım (24 dallık katalog, ⭐ üç dalın konu listeleri, keşfet sayfaları).
+- **Sıradaki iş:** Öz değerlendirme + kontrol soruları + hedef sorusu; sonuçtan plan oluşturma.
+- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak olarak eklendi; Mehmet'in gözden geçirmesi bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md).
 
 ---
@@ -76,9 +76,9 @@ Listeye yeni alanlar ve dallar eklenebilir; sistem buna uygun tasarlanmalı.
 Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 
 ### Temel özellikler
-- [ ] Alan ve dal seçimi (açıklama + popülerlik ile)
+- [x] Alan ve dal seçimi (açıklama + popülerlik ile)
 - [ ] Seviye tespiti
-- [ ] Seçilen dal için yol haritası (konu listesi)
+- [x] Seçilen dal için yol haritası (konu listesi)
 - [ ] Haftalık ayrılabilecek saate göre görev dağıtımı
 - [ ] Günlük/haftalık görev listesi, görev işaretleme
 - [ ] Haftalık ilerleme özeti ve plan güncelleme
@@ -128,7 +128,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 
 ### Henüz karar verilmemiş konular
 - MySQL servisi: TiDB Cloud mı, Aiven mı?
-- İlk üç dalın konu listelerinin içeriği
+- İlk üç dalın konu listeleri: taslak eklendi (`src/content/branches/`), gözden geçirilecek
 
 ---
 
@@ -138,7 +138,7 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 
 - [x] 1. Teknoloji yığını ve veri modeli (baştan çok kullanıcılı). *Next.js + Drizzle + MySQL, 16 tablo.*
 - [x] 2. Hesap sistemi (Better Auth). *E-posta + şifre, 30 günlük oturum, /panel korumalı.*
-- [ ] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal)
+- [x] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal). *YZ Ajanları 15, LLM 12, CCNA 15 konu; içerik `src/content/` altında.*
 - [ ] 4. Seviye tespiti
 - [ ] 5. Görev listesi, haftalık takip ve ilerleme özeti
 - [ ] 6. MCP sunucusu (önce yerel)
@@ -163,6 +163,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 3. adım bitti: 3 alan ve 24 dallık katalog (açıklama + popülerlik), ⭐ üç dalın konu listeleri (ön koşul, süre, alt adımlar, kaynaklar, kontrol soruları), `npm run db:seed` komutu, /kesfet ve /kesfet/[dal] sayfaları. CCNA listesi v2.0 sınav konularına göre (v2.0, 3 Şubat 2027'den itibaren geçerli).
 - **2026-12-05:** 2. adım bitti: Better Auth ile e-posta/şifre kaydı ve girişi (şifreler scrypt ile özetlenir), oturum çerezi, giriş gerektiren sayfalar (/panel), telefonda alt menü.
 - **2026-12-05:** 1. adım bitti: Next.js iskeleti, Drizzle ORM (karar 9), veri modeli (karar 10), yerel MySQL, tasarım sistemi (karar 11).
 - **2026-12-05:** "Mevcut durum" bölümü ve CLAUDE.md eklendi (her işten önce bu dosya kontrol edilecek).
