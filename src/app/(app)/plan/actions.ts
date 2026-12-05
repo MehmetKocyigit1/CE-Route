@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { type ImproveResult, improvePlan } from "@/lib/ai/improve";
+import { AiError } from "@/lib/ai/providers";
 import { requireUser } from "@/lib/auth";
+import { AI_PROVIDERS } from "@/lib/constants";
 import * as tasks from "@/lib/tasks";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -69,4 +72,24 @@ export async function closeWeekAction(_: unknown, form: FormData): Promise<{ err
   const r = await tasks.closeWeek(user.id, planId, weekStart, rest);
   refresh();
   return { changes: r.changes };
+}
+
+export async function improvePlanAction(
+  _: unknown,
+  form: FormData,
+): Promise<{ result?: ImproveResult; error?: string }> {
+  const user = await requireUser();
+  const planId = id.safeParse(form.get("planId"));
+  const provider = z.enum(AI_PROVIDERS).safeParse(form.get("provider"));
+  const note = z.string().trim().max(500).optional().safeParse(form.get("note") || undefined);
+  if (!planId.success || !provider.success || !note.success) return { error: "Geçersiz istek" };
+  try {
+    const result = await improvePlan(user.id, planId.data, provider.data, note.data);
+    refresh();
+    return { result };
+  } catch (e) {
+    if (e instanceof AiError) return { error: e.message };
+    console.error("YZ iyileştirme hatası", e);
+    return { error: "Beklenmeyen bir hata oldu, plan değişmedi." };
+  }
 }

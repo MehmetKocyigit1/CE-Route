@@ -1,7 +1,9 @@
+import { ApiKeyForm, DeleteApiKeyButton } from "@/components/settings/api-key-form";
 import { DeleteTokenButton } from "@/components/settings/delete-token-button";
 import { TokenForm } from "@/components/settings/token-form";
 import { Card } from "@/components/ui/card";
 import { listAccessTokens } from "@/lib/access-tokens";
+import { listApiKeys, PROVIDER_LABEL } from "@/lib/api-keys";
 import { MCP_RESOURCE, requireUser } from "@/lib/auth";
 import { listConnections } from "@/lib/oauth-connections";
 
@@ -11,7 +13,11 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone
 
 export default async function AyarlarPage() {
   const user = await requireUser();
-  const [tokens, connections] = await Promise.all([listAccessTokens(user.id), listConnections(user.id)]);
+  const [tokens, connections, apiKeys] = await Promise.all([
+    listAccessTokens(user.id),
+    listConnections(user.id),
+    listApiKeys(user.id),
+  ]);
   const projectDir = process.cwd();
 
   return (
@@ -100,6 +106,36 @@ export default async function AyarlarPage() {
   }
 }`}
           </pre>
+        </Card>
+      </section>
+      <section aria-labelledby="yz-anahtar-baslik" id="yz-anahtar" className="flex scroll-mt-20 flex-col gap-4">
+        <div>
+          <h2 id="yz-anahtar-baslik" className="text-lg font-bold">
+            Kendi API anahtarın (isteğe bağlı)
+          </h2>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            Claude veya OpenAI API anahtarın varsa buraya ekle; plan sayfasındaki &quot;YZ ile planı iyileştir&quot; düğmesi
+            bunu kullanır. Ücreti anahtarın sahibi olarak sen ödersin. Anahtar şifreli saklanır, yalnızca istek anında
+            sunucuda çözülür.
+          </p>
+        </div>
+        <Card className="flex flex-col gap-6">
+          <ApiKeyForm />
+          {apiKeys.length > 0 && (
+            <ul className="flex flex-col divide-y divide-border">
+              {apiKeys.map((k) => (
+                <li key={k.provider} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-medium">{PROVIDER_LABEL[k.provider]}</p>
+                    <p className="text-xs text-muted-foreground">
+                      <code className="font-mono">…{k.lastFour}</code> · {dateFmt.format(k.createdAt)} kaydedildi
+                    </p>
+                  </div>
+                  <DeleteApiKeyButton provider={k.provider} />
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       </section>
     </div>
