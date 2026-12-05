@@ -28,6 +28,15 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     autoSignIn: true,
   },
+  user: {
+    // Profil ayarları; yalnızca Ayarlar sayfasındaki sunucu işlemleri değiştirir
+    additionalFields: {
+      timezone: { type: "string", defaultValue: "Europe/Istanbul", input: false },
+      weekStartsOn: { type: "number", defaultValue: 0, input: false },
+    },
+    // Hesabı silme (KVKK): şifre doğrulanınca hesap ve ona bağlı bütün veri silinir (tablolarda ON DELETE CASCADE)
+    deleteUser: { enabled: true },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 30, // 30 gün
     updateAge: 60 * 60 * 24, // günde bir yenilenir

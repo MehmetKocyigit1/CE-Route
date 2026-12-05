@@ -2,7 +2,7 @@
  * Haftalık görev dağıtıcı: plandaki sıradaki alt adımları haftalık saate ve çalışma günlerine göre
  * günlere dağıtır. Saf fonksiyon; veritabanına dokunmaz.
  */
-import { addDays, weekday } from "@/lib/dates";
+import { addDays, dayInWeek, weekday } from "@/lib/dates";
 
 export type SchedulerTopic = {
   planTopicId: number;
@@ -30,7 +30,7 @@ export function subtaskMinutes(t: Pick<SchedulerTopic, "plannedHours" | "subtask
 }
 
 /**
- * @param weekStart Haftanın pazartesisi
+ * @param weekStart Haftanın ilk günü (pazartesi ya da pazar)
  * @param fromDate  Bu tarihten önceki günlere görev konmaz (bugün)
  * @returns yeni görevler ve taşınan görevlerin yeni günleri
  */
@@ -43,7 +43,7 @@ export function scheduleWeek(opts: {
   carried: CarriedTask[];
 }): { newTasks: NewTask[]; carried: { id: string; dueDate: string }[] } {
   const days = opts.studyDays
-    .map((d) => addDays(opts.weekStart, d))
+    .map((d) => dayInWeek(opts.weekStart, d))
     .filter((d) => d >= opts.fromDate)
     .sort();
   if (days.length === 0) return { newTasks: [], carried: [] };

@@ -62,6 +62,10 @@ export const user = mysqlTable("user", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /** Profil: saat dilimi ("bugün" buna göre hesaplanır) */
+  timezone: varchar("timezone", { length: 64 }).notNull().default("Europe/Istanbul"),
+  /** Profil: haftanın ilk günü (0 = Pazartesi, 6 = Pazar) */
+  weekStartsOn: int("week_starts_on").notNull().default(0),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

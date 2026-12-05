@@ -3,7 +3,8 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { topic, topicAssessment, topicPrerequisite, weeklyReview } from "@/db/schema";
 import { type AiProvider, getDecryptedKey, PROVIDER_LABEL } from "@/lib/api-keys";
-import { todayIso } from "@/lib/dates";
+import { getClock } from "@/lib/clock";
+import { today } from "@/lib/dates";
 import { GOAL_LABEL, type Goal } from "@/lib/planner";
 import { getPlan, reorderPlan } from "@/lib/plans";
 import { nextStudyDay } from "@/lib/scheduler";
@@ -84,7 +85,7 @@ export async function applyAdvice(userId: string, planId: string, input: AdviceI
   const after = new Set(order);
   const p = await getPlan(userId, planId);
   const studyDays = p?.studyDays ?? [0, 1, 2, 3, 4];
-  let due = todayIso();
+  let due = today(await getClock(userId));
   for (const g of advice.ek_gorevler) {
     due = nextStudyDay(due, studyDays);
     await addTask(userId, { planId, title: g.baslik, estimatedMinutes: g.dakika, notes: g.not || undefined, dueDate: due, source: "yz" });
