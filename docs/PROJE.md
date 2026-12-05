@@ -5,6 +5,18 @@
 
 Son güncelleme: 2026-12-05
 
+> **Kural:** Her yeni işe başlamadan önce bu dosya okunur, işin buradaki kararlara ve sıraya uyduğu kontrol edilir. İş bitince **Mevcut durum** ve ilgili bölümler güncellenir.
+
+---
+
+## 0. Mevcut durum
+
+- **Şu anki adım:** 1. Teknoloji yığını ve veri modeli
+- **Biten:** Teknoloji yığını, hesap sistemi, seviye tespiti yöntemi, yol haritası yöntemi, MCP araçları, barındırma ve ilk dallar kararlaştırıldı.
+- **Sıradaki iş:** Veri modelini (tablolar ve ilişkiler) tasarlamak için 2-3 seçenek sunmak.
+- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven), veri modeli, ilk üç dalın konu listeleri.
+- **Henüz kod yok.** Repoda yalnızca dokümanlar var.
+
 ---
 
 ## 1. Proje özeti
@@ -149,4 +161,5 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** "Mevcut durum" bölümü ve CLAUDE.md eklendi (her işten önce bu dosya kontrol edilecek).
 - **2026-12-05:** Dosya oluşturuldu. Teknoloji, veritabanı, hesap sistemi, seviye tespiti, yol haritası içeriği, MCP araçları, barındırma ve ilk dallar kararları eklendi.
