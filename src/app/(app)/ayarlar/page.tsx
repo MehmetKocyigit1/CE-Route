@@ -2,7 +2,8 @@ import { DeleteTokenButton } from "@/components/settings/delete-token-button";
 import { TokenForm } from "@/components/settings/token-form";
 import { Card } from "@/components/ui/card";
 import { listAccessTokens } from "@/lib/access-tokens";
-import { requireUser } from "@/lib/auth";
+import { MCP_RESOURCE, requireUser } from "@/lib/auth";
+import { listConnections } from "@/lib/oauth-connections";
 
 export const metadata = { title: "Ayarlar · CE-Route" };
 
@@ -10,7 +11,7 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone
 
 export default async function AyarlarPage() {
   const user = await requireUser();
-  const tokens = await listAccessTokens(user.id);
+  const [tokens, connections] = await Promise.all([listAccessTokens(user.id), listConnections(user.id)]);
   const projectDir = process.cwd();
 
   return (
@@ -19,6 +20,36 @@ export default async function AyarlarPage() {
         <h1 className="text-2xl font-bold">Ayarlar</h1>
         <p className="text-muted-foreground">{user.email}</p>
       </header>
+
+      <section aria-labelledby="uzak" className="flex flex-col gap-4">
+        <div>
+          <h2 id="uzak" className="text-lg font-bold">
+            Yapay zekâ bağlantısı (uzak MCP)
+          </h2>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            Claude, ChatGPT gibi uygulamalarda &quot;özel bağlayıcı / connector ekle&quot; bölümüne bu adresi yaz. Uygulama seni
+            CE-Route giriş ve izin sayfasına yönlendirir; anahtar kopyalaman gerekmez.
+          </p>
+        </div>
+        <Card className="flex flex-col gap-4">
+          <code className="break-all rounded-xl bg-muted px-3 py-2 font-mono text-sm">{MCP_RESOURCE}</code>
+          {connections.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Henüz bağlı uygulama yok.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border">
+              {connections.map((c) => (
+                <li key={c.clientId} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-medium">{c.name ?? c.clientId}</p>
+                    <p className="text-xs text-muted-foreground">{dateFmt.format(c.createdAt)} tarihinde izin verildi</p>
+                  </div>
+                  <DeleteTokenButton id={c.clientId} name={c.name ?? "Uygulama"} kind="connection" />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </section>
 
       <section aria-labelledby="mcp" className="flex flex-col gap-4">
         <div>

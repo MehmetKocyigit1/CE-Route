@@ -17,6 +17,9 @@
     "mcp:smoke": "tsx scripts/mcp-smoke.mts"
   },
   "dependencies": {
+    "@better-auth/cimd": "^1.7.29",
+    "@better-auth/mcp": "^1.7.29",
+    "@better-auth/oauth-provider": "^1.7.29",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createAccessToken, deleteAccessToken } from "@/lib/access-tokens";
 import { requireUser } from "@/lib/auth";
+import { revokeConnection } from "@/lib/oauth-connections";
 
 export async function createTokenAction(_: unknown, form: FormData): Promise<{ token?: string; error?: string }> {
   const user = await requireUser();
@@ -21,5 +22,11 @@ export async function createTokenAction(_: unknown, form: FormData): Promise<{ t
 export async function deleteTokenAction(id: string) {
   const user = await requireUser();
   await deleteAccessToken(user.id, z.string().uuid().parse(id));
+  revalidatePath("/ayarlar");
+}
+
+export async function revokeConnectionAction(clientId: string) {
+  const user = await requireUser();
+  await revokeConnection(user.id, z.string().min(1).max(255).parse(clientId));
   revalidatePath("/ayarlar");
 }

@@ -41,6 +41,31 @@ içinde; her araç yalnızca anahtarın sahibi olan kullanıcının verisine eri
 
 Claude Code için: `claude mcp add ce-route -e CE_ROUTE_TOKEN=cer_... -- npm run --silent --prefix /yol/CE-Route mcp`
 
+## Uzak kurulum (internetteki kullanıcılar, OAuth)
+
+Uzak sunucu adresi: `https://<site>/api/mcp` (yerelde `http://localhost:3000/api/mcp`). Aynı 9 araç
+Streamable HTTP üzerinden sunulur.
+
+Akış (kullanıcı hiçbir anahtar kopyalamaz):
+1. Kullanıcı Claude / ChatGPT'de "özel bağlayıcı ekle" deyip adresi yazar.
+2. İstemci `/api/mcp`'ye anahtarsız gelir, 401 ve `WWW-Authenticate` başlığı alır.
+3. `/.well-known/oauth-protected-resource/api/mcp` → yetkilendirme sunucusu `/api/auth`.
+4. `/.well-known/oauth-authorization-server/api/auth` → uç noktalar. İstemci kendini kaydeder
+   (dinamik kayıt `/api/auth/oauth2/register` ya da adres tabanlı istemci kimliği, CIMD).
+5. Kullanıcı CE-Route giriş sayfasına (`/giris`), sonra izin sayfasına (`/izin`) gelir, "İzin ver" der.
+6. İstemci PKCE ile kodu anahtara çevirir. Erişim anahtarı JWT'dir, `/api/mcp` adresine bağlıdır (audience),
+   1 saat geçerlidir; yenileme anahtarı ile yenilenir.
+7. `/api/mcp` anahtarı doğrular, `sub` alanındaki kullanıcı kimliğiyle araçları çalıştırır.
+
+Kullanıcı bağlı uygulamaları **Ayarlar → Yapay zekâ bağlantısı (uzak MCP)** bölümünde görür ve kaldırabilir.
+Kaldırınca izin ve yenileme anahtarları silinir; elde kalan erişim anahtarı en fazla 1 saat daha çalışır.
+
+Kod: `src/lib/auth.ts` (Better Auth `mcp`, `jwt`, `cimd` eklentileri), `src/app/api/mcp/route.ts`,
+`src/app/.well-known/*`, `src/app/izin/page.tsx`. Tablolar: `oauth_*`, `jwks`.
+
+Not: Claude.ai gibi bulut istemcileri `localhost`'a ulaşamaz; uzak bağlantı 9. adımda site yayına alınınca denenebilir.
+Yerelde akış `npm run dev` açıkken bir OAuth test betiğiyle uçtan uca denendi.
+
 ## Deneme
 
 ```bash

@@ -11,9 +11,9 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 6. MCP sunucusu (önce yerel), PR açık, Mehmet'in bağlantı yöntemi seçimi bekleniyor
-- **Biten:** 1-5. adımlar. 6. adımın kodu hazır (9 araç, kişisel anahtar, yerel stdio sunucu).
-- **Sıradaki iş:** 7. adım: uzak MCP + OAuth.
+- **Şu anki adım:** 7. Uzak MCP + OAuth (kod hazır ve yerelde test edildi). 6. adımın PR'ı Mehmet'in bağlantı yöntemi seçimini bekliyor.
+- **Biten:** 1-5. adımlar. 6. adımın kodu hazır (9 araç, kişisel anahtar, yerel stdio sunucu). 7. adımın kodu hazır (OAuth 2.1 giriş/izin, `/api/mcp`).
+- **Sıradaki iş:** 8. adım: API anahtarı seçeneği.
 - **Bekleyen kararlar:** Yerel MCP bağlantı yöntemi (önerilen: yerel komut + kişisel anahtar). MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md).
 
@@ -91,7 +91,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 
 ### Yapay zekâ entegrasyonu
 - [ ] **MCP (ana yöntem):** Platformun verilerini (seviye, yol haritası, görevler, ilerleme) okuyup yazan bir MCP sunucusu. Hem yerel (kendi Claude uygulamam için) hem uzak (internetteki kullanıcılar için) çalışabilmeli.
-- [ ] **Uzak MCP + OAuth:** Her kullanıcı kendi yapay zekâsına platformun MCP adresini ekleyip kendi hesabıyla yetkilendirir; yapay zekâ sadece o kullanıcının verisine erişir.
+- [x] **Uzak MCP + OAuth:** Her kullanıcı kendi yapay zekâsına platformun MCP adresini ekleyip kendi hesabıyla yetkilendirir; yapay zekâ sadece o kullanıcının verisine erişir.
 - [ ] **API anahtarı (ek seçenek):** API anahtarı olan kullanıcılar anahtarını girip plan üretimini doğrudan site içinden yaptırabilir. Anahtarlar güvenli saklanmalı.
 
 ### Yayına alma
@@ -158,8 +158,8 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal). *YZ Ajanları 15, LLM 12, CCNA 15 konu; içerik `src/content/` altında.*
 - [x] 4. Seviye tespiti. *4 adımlı sihirbaz: hedef + haftalık saat/günler, öz değerlendirme, kontrol soruları, özet → plan.*
 - [x] 5. Görev listesi, haftalık takip ve ilerleme özeti. *Haftalık görev dağıtma, işaretleme, erteleme, görev ekleme, haftalık kontrol.*
-- [ ] 6. MCP sunucusu (önce yerel)
-- [ ] 7. Uzak MCP + OAuth
+- [x] 6. MCP sunucusu (önce yerel). *9 araç, kişisel anahtarla yerel stdio sunucu (`npm run mcp`).*
+- [x] 7. Uzak MCP + OAuth. *Better Auth MCP eklentisi: `/api/mcp` adresi, giriş + izin sayfası, Ayarlar'da bağlı uygulamalar. Gerçek Claude/ChatGPT ile deneme yayına alınca (9. adım).*
 - [ ] 8. API anahtarı seçeneği
 - [ ] 9. Yayına alma (Vercel + MySQL servisi)
 
@@ -180,6 +180,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 7. adım kodu: uzak MCP adresi (`/api/mcp`, Streamable HTTP), OAuth 2.1 (Better Auth `mcp` eklentisi: dinamik istemci kaydı, PKCE, 1 saatlik erişim anahtarı), keşif adresleri (`/.well-known/...`), izin sayfası (`/izin`), Ayarlar'da bağlı uygulamalar ve bağlantıyı kaldırma. OAuth tabloları eklendi.
 - **2026-12-05:** 6. adım kodu: 9 MCP aracı (`src/mcp/server.ts`), yerel stdio sunucu (`npm run mcp`), kişisel erişim anahtarı (`access_token` tablosu, Ayarlar sayfası), uçtan uca deneme betiği (`npm run mcp:smoke`).
 - **2026-12-05:** 5. adım bitti: haftalık görev dağıtıcı ve testleri, plan sayfasında haftalık görünüm (önceki/sonraki hafta), görev işaretleme/erteleme/ekleme/silme, haftalık kontrol ve geçmiş haftalar, panelde bugünün görevleri. `task` tablosuna `subtask_index` ve `postpone_count` eklendi.
 - **2026-12-05:** 4. adım bitti: seviye tespiti sihirbazı (/seviye/[dal]), kural tabanlı planlayıcı ve testleri, plan sayfası (/plan/[id]), panelde plan listesi.

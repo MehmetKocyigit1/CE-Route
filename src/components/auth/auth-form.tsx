@@ -16,7 +16,8 @@ const errorText: Record<string, string> = {
   INVALID_EMAIL: "Geçerli bir e-posta girin.",
 };
 
-export function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
+export function AuthForm({ mode, oauthQuery }: { mode: "giris" | "kayit"; oauthQuery?: string }) {
+  const oauth = Boolean(oauthQuery);
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -34,7 +35,7 @@ export function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
       return;
     }
     setPending(true);
-    const { error } = isSignUp
+    const { data, error } = isSignUp
       ? await authClient.signUp.email({ email, password, name })
       : await authClient.signIn.email({ email, password });
     setPending(false);
@@ -44,6 +45,12 @@ export function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
       );
       return;
     }
+    // Uzak MCP (OAuth) akışından gelindiyse Better Auth bir sonraki adresi döner (izin sayfası / istemci)
+    const next = data && typeof data === "object" && "url" in data ? (data as { url?: string }).url : undefined;
+    if (next) {
+      window.location.href = next;
+      return;
+    }
     router.replace("/panel");
     router.refresh();
   }
@@ -51,6 +58,11 @@ export function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
   return (
     <Card>
       <h1 className="mb-1 text-2xl font-bold">{isSignUp ? "Hesap oluştur" : "Giriş yap"}</h1>
+      {oauth && (
+        <p className="mb-4 rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">
+          Bir yapay zekâ uygulaması CE-Route hesabına bağlanmak istiyor. Devam etmek için giriş yap.
+        </p>
+      )}
       <p className="mb-6 text-sm text-muted-foreground">
         {isSignUp
           ? "Yol haritanı oluşturmak için ücretsiz bir hesap aç."
@@ -82,7 +94,7 @@ export function AuthForm({ mode }: { mode: "giris" | "kayit" }) {
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {isSignUp ? "Zaten hesabın var mı? " : "Hesabın yok mu? "}
-        <Link href={isSignUp ? "/giris" : "/kayit"} className="font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={(isSignUp ? "/giris" : "/kayit") + (oauthQuery ? `?${oauthQuery}` : "")} className="font-semibold text-primary underline-offset-4 hover:underline">
           {isSignUp ? "Giriş yap" : "Kayıt ol"}
         </Link>
       </p>
