@@ -11,10 +11,10 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 8. API anahtarı seçeneği (kod hazır ve yerelde test edildi). 6. adımın PR'ı yerel MCP bağlantı yöntemi seçimini, 8. adım sağlayıcı seçimini bekliyor.
+- **Şu anki adım:** 8. API anahtarı seçeneği (kod hazır ve yerelde test edildi). 6-8. adımların PR'ı (#7) yerel MCP bağlantı yöntemi seçimini bekliyor.
 - **Biten:** 1-5. adımlar. 6, 7 ve 8. adımların kodu hazır (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir").
 - **Sıradaki iş:** 9. adım: yayına alma (Vercel + MySQL servisi).
-- **Bekleyen kararlar:** Yerel MCP bağlantı yöntemi (önerilen: yerel komut + kişisel anahtar). API anahtarı sağlayıcıları (önerilen: Claude + ChatGPT, şifreli kayıt; bu yolla yazıldı). MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
+- **Bekleyen kararlar:** Yerel MCP bağlantı yöntemi (önerilen: yerel komut + kişisel anahtar). MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md), API anahtarı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).
 
 ---
@@ -115,6 +115,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 9 | ORM (veritabanı katmanı) | **Drizzle ORM** | TypeScript ile aynı dilde, hafif, Vercel'de hızlı; Better Auth ve TiDB/Aiven ile uyumlu (Prisma ve Kysely de sunuldu) | 2026-12-05 |
 | 10 | Veri modeli | Katalog (alan/dal/konu) repodaki dosyalardan seed ile dolar; kullanıcı tablolarının hepsinde `user_id` var. Ayrıntı: [VERI-MODELI.md](VERI-MODELI.md) | İçerik Git'te takip edilir; izolasyon her sorguda `user_id` ile | 2026-12-05 |
 | 11 | Arayüz tasarımı | UI UX Pro Max verilerinden seçilen tasarım sistemi: düz tasarım, indigo + turuncu + yeşil, Plus Jakarta Sans, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Eğitim + üretkenlik ürünü için önerilen stil | 2026-12-05 |
+| 12 | API anahtarı seçeneği | **Claude + ChatGPT, şifreli kayıt:** iki sağlayıcının anahtarı Ayarlar'dan girilir, AES-256-GCM ile şifreli saklanır; "YZ ile planı iyileştir" kayıtlı olanı kullanır | Kullanıcı anahtarı bir kez girer, anahtar veritabanında okunamaz | 2026-12-05 |
 
 ### Seviye tespiti ve plan kuralları (4. adımda uygulandı)
 - Öz değerlendirme: 0 hiç bilmiyorum, 1 biraz, 2 rahatım, 3 çok iyi.
