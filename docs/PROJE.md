@@ -11,11 +11,11 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 1. Teknoloji yığını ve veri modeli
-- **Biten:** Teknoloji yığını, hesap sistemi, seviye tespiti yöntemi, yol haritası yöntemi, MCP araçları, barındırma ve ilk dallar kararlaştırıldı.
-- **Sıradaki iş:** Veri modelini (tablolar ve ilişkiler) tasarlamak için 2-3 seçenek sunmak.
-- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven), veri modeli, ilk üç dalın konu listeleri.
-- **Henüz kod yok.** Repoda yalnızca dokümanlar var.
+- **Şu anki adım:** 2. Hesap sistemi (Better Auth)
+- **Biten:** 1. adım: Next.js + TypeScript iskeleti, Drizzle ORM, veri modeli (16 tablo), yerel MySQL (Docker), tasarım sistemi.
+- **Sıradaki iş:** Better Auth ile kayıt, giriş, oturum ve korumalı sayfalar.
+- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda), ilk üç dalın konu listeleri (3. adımda taslak sunulacak).
+- **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md).
 
 ---
 
@@ -112,6 +112,9 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 6 | MCP araçları | **İşe göre 8-10 araç** (aşağıda). Her araç yalnızca o kullanıcının verisine erişir | Yapay zekâ için anlaşılır, güvenli sınırlar | 2026-12-05 |
 | 7 | Barındırma | **Vercel + ücretsiz MySQL servisi** (TiDB Cloud veya Aiven) | Ücretsiz başlangıç, Next.js ile uyumlu | 2026-12-05 |
 | 8 | İlk detaylanacak dallar | **Yapay Zekâ Ajanları, Üretken YZ/LLM Uygulamaları, Ağ Temelleri (CCNA)** (üçü birlikte) | — | 2026-12-05 |
+| 9 | ORM (veritabanı katmanı) | **Drizzle ORM** | TypeScript ile aynı dilde, hafif, Vercel'de hızlı; Better Auth ve TiDB/Aiven ile uyumlu (Prisma ve Kysely de sunuldu) | 2026-12-05 |
+| 10 | Veri modeli | Katalog (alan/dal/konu) repodaki dosyalardan seed ile dolar; kullanıcı tablolarının hepsinde `user_id` var. Ayrıntı: [VERI-MODELI.md](VERI-MODELI.md) | İçerik Git'te takip edilir; izolasyon her sorguda `user_id` ile | 2026-12-05 |
+| 11 | Arayüz tasarımı | UI UX Pro Max verilerinden seçilen tasarım sistemi: düz tasarım, indigo + turuncu + yeşil, Plus Jakarta Sans, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Eğitim + üretkenlik ürünü için önerilen stil | 2026-12-05 |
 
 ### Planlanan MCP araçları (taslak)
 1. Planı ve seviyeyi getir
@@ -125,7 +128,6 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 
 ### Henüz karar verilmemiş konular
 - MySQL servisi: TiDB Cloud mı, Aiven mı?
-- Veri modeli (tablolar ve ilişkiler)
 - İlk üç dalın konu listelerinin içeriği
 
 ---
@@ -134,7 +136,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 
 Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulması için.
 
-- [ ] 1. Teknoloji yığını ve veri modeli (baştan çok kullanıcılı). *Yığın seçildi, veri modeli bekliyor.*
+- [x] 1. Teknoloji yığını ve veri modeli (baştan çok kullanıcılı). *Next.js + Drizzle + MySQL, 16 tablo.*
 - [ ] 2. Hesap sistemi (Better Auth)
 - [ ] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal)
 - [ ] 4. Seviye tespiti
@@ -161,5 +163,6 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 1. adım bitti: Next.js iskeleti, Drizzle ORM (karar 9), veri modeli (karar 10), yerel MySQL, tasarım sistemi (karar 11).
 - **2026-12-05:** "Mevcut durum" bölümü ve CLAUDE.md eklendi (her işten önce bu dosya kontrol edilecek).
 - **2026-12-05:** Dosya oluşturuldu. Teknoloji, veritabanı, hesap sistemi, seviye tespiti, yol haritası içeriği, MCP araçları, barındırma ve ilk dallar kararları eklendi.

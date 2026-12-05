@@ -1,0 +1,413 @@
+/**
+ * CE-Route veri modeli (Drizzle + MySQL)
+ *
+ * İki tür tablo var:
+ *  1) Katalog (herkes için ortak, repodaki içerik dosyalarından "seed" ile dolar):
+ *     area → branch → topic (+ ön koşullar, kaynaklar, kontrol soruları)
+ *  2) Kullanıcı verisi (her satırda user_id var, sorgular hep user_id ile filtrelenir):
+ *     plan, plan_topic, topic_assessment, task, weekly_review, api_key
+ *  Hesap tabloları (user, session, account, verification) Better Auth'un beklediği yapıdadır.
+ */
+import { relations } from "drizzle-orm";
+import {
+  boolean,
+  date,
+  index,
+  int,
+  json,
+  mysqlEnum,
+  mysqlTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  varchar,
+} from "drizzle-orm/mysql-core";
+
+const id = (name = "id") => varchar(name, { length: 36 });
+const createdAt = () => timestamp("created_at").notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at").notNull().defaultNow().onUpdateNow();
+
+/* ------------------------------------------------------------------ */
+/* Hesap (Better Auth)                                                 */
+/* ------------------------------------------------------------------ */
+
+export const user = mysqlTable("user", {
+  id: id().primaryKey(),
+  name: text("name").notNull(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const session = mysqlTable(
+  "session",
+  {
+    id: id().primaryKey(),
+    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    token: varchar("token", { length: 255 }).notNull().unique(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("session_user_idx").on(t.userId)],
+);
+
+export const account = mysqlTable(
+  "account",
+  {
+    id: id().primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { fsp: 3 }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { fsp: 3 }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("account_user_idx").on(t.userId)],
+);
+
+export const verification = mysqlTable(
+  "verification",
+  {
+    id: id().primaryKey(),
+    identifier: varchar("identifier", { length: 255 }).notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verification_identifier_idx").on(t.identifier)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Katalog: alan → dal → konu                                          */
+/* ------------------------------------------------------------------ */
+
+export const area = mysqlTable("area", {
+  id: varchar("id", { length: 64 }).primaryKey(), // ör. "yapay-zeka"
+  name: varchar("name", { length: 120 }).notNull(),
+  description: text("description").notNull(),
+  sortOrder: int("sort_order").notNull().default(0),
+});
+
+export const POPULARITY = ["cok-populer", "populer", "yukselen", "nis"] as const;
+
+export const branch = mysqlTable(
+  "branch",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(), // ör. "yz-ajanlari"
+    areaId: varchar("area_id", { length: 64 })
+      .notNull()
+      .references(() => area.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 160 }).notNull(),
+    shortDescription: text("short_description").notNull(),
+    popularity: mysqlEnum("popularity", POPULARITY).notNull().default("populer"),
+    /** Konu listesi detaylı hazırlandı mı? Hazır olmayan dallar "yakında" görünür. */
+    isReady: boolean("is_ready").notNull().default(false),
+    sortOrder: int("sort_order").notNull().default(0),
+  },
+  (t) => [index("branch_area_idx").on(t.areaId)],
+);
+
+export const LEVELS = ["baslangic", "orta", "ileri"] as const;
+
+export const topic = mysqlTable(
+  "topic",
+  {
+    id: varchar("id", { length: 120 }).primaryKey(), // ör. "yz-ajanlari.arac-kullanimi"
+    branchId: varchar("branch_id", { length: 64 })
+      .notNull()
+      .references(() => branch.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 200 }).notNull(),
+    description: text("description").notNull(),
+    level: mysqlEnum("level", LEVELS).notNull(),
+    /** Tahmini çalışma süresi (saat) */
+    estimatedHours: int("estimated_hours").notNull(),
+    /** İsteğe bağlı konular hedef "temel" ise plana girmez. */
+    isOptional: boolean("is_optional").notNull().default(false),
+    /** Konunun içindeki alt adımlar; görevlere bölmede kullanılır. */
+    subtasks: json("subtasks").$type<string[]>().notNull(),
+    sortOrder: int("sort_order").notNull().default(0),
+  },
+  (t) => [index("topic_branch_idx").on(t.branchId)],
+);
+
+export const topicPrerequisite = mysqlTable(
+  "topic_prerequisite",
+  {
+    topicId: varchar("topic_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id, { onDelete: "cascade" }),
+    prerequisiteId: varchar("prerequisite_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.topicId, t.prerequisiteId] })],
+);
+
+export const RESOURCE_TYPES = ["dokuman", "video", "kurs", "kitap", "pratik"] as const;
+
+export const topicResource = mysqlTable(
+  "topic_resource",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    topicId: varchar("topic_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 255 }).notNull(),
+    url: varchar("url", { length: 500 }).notNull(),
+    type: mysqlEnum("type", RESOURCE_TYPES).notNull(),
+  },
+  (t) => [index("resource_topic_idx").on(t.topicId)],
+);
+
+/** Seviye tespitinde "rahatım" denen konular için kontrol soruları */
+export const checkQuestion = mysqlTable(
+  "check_question",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    topicId: varchar("topic_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id, { onDelete: "cascade" }),
+    question: text("question").notNull(),
+    options: json("options").$type<string[]>().notNull(),
+    correctIndex: int("correct_index").notNull(),
+    explanation: text("explanation"),
+  },
+  (t) => [index("question_topic_idx").on(t.topicId)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Kullanıcı verisi                                                    */
+/* ------------------------------------------------------------------ */
+
+export const GOALS = ["temel", "is-hazir", "derinlesme"] as const;
+export const PLAN_STATUS = ["aktif", "arsiv"] as const;
+
+/** Kullanıcının bir dal için yol haritası (bir kullanıcının birden çok planı olabilir) */
+export const plan = mysqlTable(
+  "plan",
+  {
+    id: id().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    branchId: varchar("branch_id", { length: 64 })
+      .notNull()
+      .references(() => branch.id),
+    goal: mysqlEnum("goal", GOALS).notNull(),
+    /** Haftada ayrılabilecek saat */
+    weeklyHours: int("weekly_hours").notNull(),
+    /** Hangi günler çalışılacak (0=Pzt ... 6=Paz) */
+    studyDays: json("study_days").$type<number[]>().notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    status: mysqlEnum("status", PLAN_STATUS).notNull().default("aktif"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("plan_user_idx").on(t.userId, t.status)],
+);
+
+/** Öz değerlendirme: 0 = hiç bilmiyorum, 1 = biraz, 2 = rahatım, 3 = çok iyi */
+export const topicAssessment = mysqlTable(
+  "topic_assessment",
+  {
+    planId: id("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    topicId: varchar("topic_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id, { onDelete: "cascade" }),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    selfLevel: int("self_level").notNull(),
+    /** Kontrol sorularından kaç tanesi doğru (soru sorulmadıysa null) */
+    quizCorrect: int("quiz_correct"),
+    quizTotal: int("quiz_total"),
+    /** Sonuç: bu konu biliniyor sayılıyor mu */
+    isKnown: boolean("is_known").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.planId, t.topicId] })],
+);
+
+export const PLAN_TOPIC_STATUS = ["bekliyor", "devam", "bitti", "atlandi"] as const;
+
+/** Plana giren konular ve sıraları (kurallarla sıralanır, YZ bu liste içinde oynayabilir) */
+export const planTopic = mysqlTable(
+  "plan_topic",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    planId: id("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    topicId: varchar("topic_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id),
+    position: int("position").notNull(),
+    status: mysqlEnum("status", PLAN_TOPIC_STATUS).notNull().default("bekliyor"),
+    plannedHours: int("planned_hours").notNull(),
+  },
+  (t) => [
+    uniqueIndex("plan_topic_unique").on(t.planId, t.topicId),
+    index("plan_topic_user_idx").on(t.userId),
+  ],
+);
+
+export const TASK_STATUS = ["yapilacak", "tamam", "ertelendi"] as const;
+export const TASK_SOURCE = ["plan", "kullanici", "yz"] as const;
+
+export const task = mysqlTable(
+  "task",
+  {
+    id: id().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    planId: id("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    planTopicId: int("plan_topic_id").references(() => planTopic.id, {
+      onDelete: "set null",
+    }),
+    title: varchar("title", { length: 255 }).notNull(),
+    notes: text("notes"),
+    /** Görevin ait olduğu haftanın pazartesisi */
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    /** Planlanan gün */
+    dueDate: date("due_date", { mode: "string" }).notNull(),
+    estimatedMinutes: int("estimated_minutes").notNull(),
+    status: mysqlEnum("status", TASK_STATUS).notNull().default("yapilacak"),
+    source: mysqlEnum("source", TASK_SOURCE).notNull().default("plan"),
+    completedAt: timestamp("completed_at", { fsp: 3 }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("task_user_week_idx").on(t.userId, t.weekStart),
+    index("task_plan_idx").on(t.planId),
+  ],
+);
+
+/** Haftalık kontrol: hafta kapanınca özet kaydı */
+export const weeklyReview = mysqlTable(
+  "weekly_review",
+  {
+    id: id().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    planId: id("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    tasksTotal: int("tasks_total").notNull(),
+    tasksDone: int("tasks_done").notNull(),
+    minutesDone: int("minutes_done").notNull(),
+    /** Kullanıcının kendi notu (nasıl geçti) */
+    note: text("note"),
+    /** Plan güncellemesinde ne değişti (özet metin) */
+    adjustment: text("adjustment"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("review_plan_week_unique").on(t.planId, t.weekStart)],
+);
+
+export const AI_PROVIDERS = ["anthropic", "openai"] as const;
+
+/** Kullanıcının kendi YZ API anahtarı (şifrelenmiş saklanır) */
+export const apiKey = mysqlTable(
+  "api_key",
+  {
+    id: id().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    provider: mysqlEnum("provider", AI_PROVIDERS).notNull(),
+    /** AES-256-GCM ile şifreli anahtar (base64: iv.tag.veri) */
+    encryptedKey: text("encrypted_key").notNull(),
+    /** Ekranda göstermek için son 4 karakter */
+    lastFour: varchar("last_four", { length: 4 }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("api_key_user_provider").on(t.userId, t.provider)],
+);
+
+/* ------------------------------------------------------------------ */
+/* İlişkiler                                                           */
+/* ------------------------------------------------------------------ */
+
+export const areaRelations = relations(area, ({ many }) => ({
+  branches: many(branch),
+}));
+export const branchRelations = relations(branch, ({ one, many }) => ({
+  area: one(area, { fields: [branch.areaId], references: [area.id] }),
+  topics: many(topic),
+}));
+export const topicRelations = relations(topic, ({ one, many }) => ({
+  branch: one(branch, { fields: [topic.branchId], references: [branch.id] }),
+  resources: many(topicResource),
+  questions: many(checkQuestion),
+  prerequisites: many(topicPrerequisite, { relationName: "topic" }),
+}));
+export const topicPrerequisiteRelations = relations(topicPrerequisite, ({ one }) => ({
+  topic: one(topic, {
+    fields: [topicPrerequisite.topicId],
+    references: [topic.id],
+    relationName: "topic",
+  }),
+  prerequisite: one(topic, {
+    fields: [topicPrerequisite.prerequisiteId],
+    references: [topic.id],
+  }),
+}));
+export const topicResourceRelations = relations(topicResource, ({ one }) => ({
+  topic: one(topic, { fields: [topicResource.topicId], references: [topic.id] }),
+}));
+export const checkQuestionRelations = relations(checkQuestion, ({ one }) => ({
+  topic: one(topic, { fields: [checkQuestion.topicId], references: [topic.id] }),
+}));
+export const planRelations = relations(plan, ({ one, many }) => ({
+  user: one(user, { fields: [plan.userId], references: [user.id] }),
+  branch: one(branch, { fields: [plan.branchId], references: [branch.id] }),
+  topics: many(planTopic),
+  tasks: many(task),
+  reviews: many(weeklyReview),
+  assessments: many(topicAssessment),
+}));
+export const planTopicRelations = relations(planTopic, ({ one, many }) => ({
+  plan: one(plan, { fields: [planTopic.planId], references: [plan.id] }),
+  topic: one(topic, { fields: [planTopic.topicId], references: [topic.id] }),
+  tasks: many(task),
+}));
+export const topicAssessmentRelations = relations(topicAssessment, ({ one }) => ({
+  plan: one(plan, { fields: [topicAssessment.planId], references: [plan.id] }),
+  topic: one(topic, { fields: [topicAssessment.topicId], references: [topic.id] }),
+}));
+export const taskRelations = relations(task, ({ one }) => ({
+  plan: one(plan, { fields: [task.planId], references: [plan.id] }),
+  planTopic: one(planTopic, { fields: [task.planTopicId], references: [planTopic.id] }),
+}));
+export const weeklyReviewRelations = relations(weeklyReview, ({ one }) => ({
+  plan: one(plan, { fields: [weeklyReview.planId], references: [plan.id] }),
+}));
