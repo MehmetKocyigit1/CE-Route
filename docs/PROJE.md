@@ -12,10 +12,10 @@ Son güncelleme: 2026-12-05
 ## 0. Mevcut durum
 
 - **Şu anki adım:** 1-8. adımlar bitti. 9. adım (yayına alma) Mehmet'in isteğiyle **ertelendi** (2026-12-05); şimdilik her şey yerelde kullanılıyor.
-- **Biten:** 1-8. adımlar (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir") ve ek özellikler: aralıklı tekrar, çalışma serisi + ısı haritası, odak sayacı + tempo (karar 14).
+- **Biten:** 1-8. adımlar (MCP araçları, uzak MCP + OAuth, kendi anahtarınla "YZ ile planı iyileştir") ve ek özellikler: aralıklı tekrar, çalışma serisi + ısı haritası, odak sayacı + tempo (karar 14); Ayarlar/hesap özellikleri (karar 15).
 - **Sıradaki iş:** Yayına alma ertelendi. İstenince 9. adım: önce veritabanı servisi seçilir (TiDB Cloud Starter önerildi), sonra Vercel.
-- **Son iş:** Benzer uygulamalar araştırıldı, seçilen üç özellik eklendi (karar 14): aralıklı tekrar, seri + izin hakkı + ısı haritası, odak sayacı + gerçek süreye göre plan.
-- **Bekleyen kararlar:** MySQL servisi, yayına alma zamanı gelince (TiDB Cloud Starter ücretsiz; Aiven'in ücretsiz MySQL planı kalktı, en ucuzu 5 $/ay). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
+- **Son iş:** Ayarlar ve hesap bölümü genişletildi (karar 15): profil (ad, saat dilimi, hafta başlangıcı), şifre değiştirme ve oturum yönetimi, verini indir + hesabı sil, plan ayarları (hedef/saat/gün, sıfırla, arşivle), tema seçici, PWA.
+- **Bekleyen kararlar:** E-postayla yapılan işler (şifremi unuttum, e-posta doğrulama, bildirimler) e-posta servisi gerektirdiği için yayına almaya kaldı; 2FA/passkey de yayın öncesi düşünülecek. MySQL servisi, yayına alma zamanı gelince (TiDB Cloud Starter ücretsiz; Aiven'in ücretsiz MySQL planı kalktı, en ucuzu 5 $/ay). Üç dalın konu listeleri taslak; gözden geçirme bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md), MCP: [MCP.md](MCP.md), API anahtarı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).
 
 ---
@@ -119,6 +119,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 12 | API anahtarı seçeneği | **Claude + ChatGPT, şifreli kayıt:** iki sağlayıcının anahtarı Ayarlar'dan girilir, AES-256-GCM ile şifreli saklanır; "YZ ile planı iyileştir" kayıtlı olanı kullanır | Kullanıcı anahtarı bir kez girer, anahtar veritabanında okunamaz | 2026-12-05 |
 | 13 | Yerel MCP bağlantısı | **Yerel komut + e-posta:** Claude uygulaması `npm run mcp` komutunu çalıştırır, hesap `CE_ROUTE_EMAIL` ile seçilir. Kişisel anahtar (`CE_ROUTE_TOKEN`) isteğe bağlı daha güvenli yol olarak kalır | En kolay kurulum; yalnızca kendi bilgisayarında kullanım için (bilgisayara erişen biri başka hesabı seçebilir) | 2026-12-05 |
 | 14 | Ek özellikler (araştırmadan) | **Üçü birden:** (1) *Aralıklı tekrar* (Anki): biten konunun kontrol soruları 1, 3, 7, 21, 60 gün sonra sorulur; yanlışta 1 güne döner, sonuncuda konu "kalıcı" olur. (2) *Seri + izin hakkı + ısı haritası* (Duolingo, GitHub): görev ya da tekrar yapılan gün sayılır, yalnız çalışma günleri seriyi bozabilir, haftada kaçırılan ilk gün affedilir; panelde son 18 haftanın takvimi. (3) *Odak sayacı + tempo* (Pomodoro): görevde sayaç, ölçülen süre kaydedilir; en az 3 ölçümden sonra plan yeni görevlerin süresini kişinin temposuyla (0,5-2 kat) çarpar. MCP araç sayısı 10'da kaldı (yeni: `tekrarlar`) | Öğrenileni kalıcı yapar, alışkanlık kazandırır, plan kişinin gerçek hızına uyar. Hepsi kurallarla, ek maliyetsiz. Diğer fikirler (mini proje durakları, takvime aktarma, rozet/sertifika, konu notları, hatırlatma e-postası, ligler) seçilmedi | 2026-12-05 |
+| 15 | Ayarlar ve hesap | **Önerilen üçü + tema + PWA + profil:** (1) *Güvenlik:* şifre değiştir, açık oturumlar listesi, tek oturumu ya da diğer bütün cihazları kapat. (2) *Verilerin (KVKK md. 11):* bütün veriyi JSON indir (şifre ve anahtarların kendisi hariç), şifre + e-posta onayıyla hesabı sil (tablolarda ON DELETE CASCADE). (3) *Plan ayarları:* hedef, haftalık saat, çalışma günlerini sonradan değiştir; seviye tespitini yeniden yap; arşive kaldır / geri al. (4) *Profil:* ad, saat dilimi ("bugün" buna göre), hafta pazartesi ya da pazar başlar. (5) *Tema:* sistem/açık/koyu, cihazda saklanır. (6) *PWA:* ana ekrana eklenir, çevrimdışı sayfası | Gerçek eksikleri kapatır, para tutmaz, e-posta servisi gerektirmez. E-postalı işler (sıfırlama, doğrulama, bildirim), 2FA/passkey, bağlı YZ uygulaması etkinlik günlüğü seçilmedi | 2026-12-05 |
 
 ### Seviye tespiti ve plan kuralları (4. adımda uygulandı)
 - Öz değerlendirme: 0 hiç bilmiyorum, 1 biraz, 2 rahatım, 3 çok iyi.
@@ -174,6 +175,7 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 8. API anahtarı seçeneği. *Claude ve OpenAI anahtarı şifreli kayıt (Ayarlar), plan sayfasında "YZ ile planı iyileştir"; öneri kurallarla denetlenir. Ayrıntı: [YZ-ANAHTARI.md](YZ-ANAHTARI.md).*
 - [x] Ek: Arayüz yenileme. *"Metro hattı" tasarımı: giriş sayfası, panel, keşfet, plan sayfasında hat çizimi; açık/koyu tema, telefon uyumu.*
 - [x] Ek: Aralıklı tekrar, çalışma serisi + ısı haritası, odak sayacı + tempo (karar 14). *Yeni tablolar `topic_review`, `review_log`; `task`'a sayaç alanları; MCP'ye `tekrarlar` aracı.*
+- [x] Ek: Ayarlar ve hesap (karar 15). *`user` tablosuna `timezone`, `week_starts_on` (migration `0005_profil`); `/ayarlar/disa-aktar`; plan sayfasında "Plan ayarları"; `manifest.webmanifest`, `public/sw.js`, simgeler.*
 - [ ] 9. Yayına alma (Vercel + MySQL servisi). *Ertelendi (2026-12-05): şimdilik yerelde kullanılıyor.*
 
 ---
@@ -192,6 +194,8 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 ---
 
 ## 7. Değişiklik günlüğü
+
+- **2026-12-05:** Ayarlar ve hesap (karar 15). Ayarlar sayfası bölümlere ayrıldı (Profil, Görünüm, Güvenlik, Yapay zekâ, Verilerin). Profil: ad, saat dilimi, hafta başlangıcı; "bugün", haftalık plan, seri ve tekrarlar artık kullanıcının saatine ve hafta başlangıcına göre (`src/lib/clock.ts`); hafta başlangıcı değişince görevler ve haftalık özetler yeniden gruplanır. Güvenlik: şifre değiştirme (istenirse diğer oturumları kapatır), oturum listesi. Verilerin: JSON dışa aktarma, hesabı silme. Plan ayarları: hedef değişince konu listesi seviye tespiti cevaplarıyla yeniden kurulur (biten/başlanan konular kalır), saat/gün değişince bu haftanın kalan görevleri yeniden dağıtılır; arşivlenen planlar panelde ayrı listelenir ve görevleri "bugün"de görünmez. Tema seçici (açık/koyu/sistem). PWA: manifest, simgeler, çevrimdışı sayfası. Migration `0005_profil`.
 
 - **2026-12-05:** Benzer uygulamalar (roadmap.sh, Duolingo, Anki, LeetCode, Todoist, Pomodoro) araştırıldı; Mehmet üç özelliği birden seçti (karar 14). Eklendi: aralıklı tekrar (panelde "Tekrar zamanı", plan sayfasında "Tekrarlar"), seri kartı + ısı haritası (panel), görevde odak sayacı ve tempo notu (plan sayfası), MCP `tekrarlar` aracı, `gorevi_tamamla`'ya `harcanan_dakika`, `haftalik_ozet`'e seri/tempo/tekrar. Soru ve şıklardaki `kod` parçaları artık kod olarak görünüyor. Migration `0004_tekrar_seri_sayac`.
 

@@ -1,6 +1,6 @@
 import { Flame, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { DAY_SHORT, formatDay } from "@/lib/dates";
+import { DAY_SHORT, formatDay, weekday } from "@/lib/dates";
 import type { HeatCell, StreakResult } from "@/lib/streak";
 
 const LEVEL_CLASS = ["bg-muted", "bg-success/30", "bg-success/55", "bg-success/80", "bg-success"] as const;
@@ -56,9 +56,9 @@ export function StreakCard({ streak, heat }: { streak: StreakResult; heat: HeatC
       <figure className="flex flex-col gap-2">
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           <div aria-hidden className="grid shrink-0 grid-rows-7 gap-[3px] pr-1 text-[10px] leading-none text-muted-foreground">
-            {DAY_SHORT.map((d, i) => (
-              <span key={d} className="flex h-3 items-center">
-                {i % 2 === 0 ? d : ""}
+            {(heat[0] ?? []).map((c, i) => (
+              <span key={c.date} className="flex h-3 items-center">
+                {i % 2 === 0 ? DAY_SHORT[weekday(c.date)] : ""}
               </span>
             ))}
           </div>

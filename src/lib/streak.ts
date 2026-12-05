@@ -5,7 +5,7 @@
  * - Bir gün "çalışılmış" sayılır: o gün en az bir görev tamamlandıysa ya da bir tekrar yapıldıysa.
  * - Seri yalnızca çalışma günlerinde (planda seçilen günler) bozulabilir; diğer günler nötrdür,
  *   ama o gün çalışılırsa seriye eklenir.
- * - İzin hakkı: her hafta (Pzt-Paz) kaçırılan ilk çalışma günü seriyi bozmaz.
+ * - İzin hakkı: her hafta (kullanıcının hafta başlangıcına göre) kaçırılan ilk çalışma günü seriyi bozmaz.
  * - Bugün henüz çalışılmadıysa seri bozulmuş sayılmaz (gün bitmedi).
  */
 import { addDays, weekday, weekStartOf } from "@/lib/dates";
@@ -22,7 +22,7 @@ export type StreakResult = {
   activeDays: number;
 };
 
-export function computeStreak(active: Iterable<string>, studyDays: number[], today: string): StreakResult {
+export function computeStreak(active: Iterable<string>, studyDays: number[], today: string, weekStartsOn = 0): StreakResult {
   const days = new Set([...active].filter((d) => d <= today));
   const study = new Set(studyDays.length ? studyDays : [0, 1, 2, 3, 4, 5, 6]);
   const sorted = [...days].sort();
@@ -37,7 +37,7 @@ export function computeStreak(active: Iterable<string>, studyDays: number[], tod
       run++;
       longest = Math.max(longest, run);
     } else if (d !== today && study.has(weekday(d)) && run > 0) {
-      const week = weekStartOf(d);
+      const week = weekStartOf(d, weekStartsOn);
       if (freezeUsed.has(week)) run = 0;
       else freezeUsed.add(week);
     }
@@ -46,7 +46,7 @@ export function computeStreak(active: Iterable<string>, studyDays: number[], tod
     current: run,
     longest,
     activeToday: days.has(today),
-    freezeUsedThisWeek: freezeUsed.has(weekStartOf(today)),
+    freezeUsedThisWeek: freezeUsed.has(weekStartOf(today, weekStartsOn)),
     activeDays: days.size,
   };
 }
@@ -54,11 +54,11 @@ export function computeStreak(active: Iterable<string>, studyDays: number[], tod
 export type HeatCell = { date: string; minutes: number; level: 0 | 1 | 2 | 3 | 4; future: boolean };
 
 /**
- * Isı haritası: son `weeks` haftanın günleri, sütunlar hafta (Pzt üstte).
+ * Isı haritası: son `weeks` haftanın günleri, sütunlar hafta (haftanın ilk günü üstte).
  * Seviye dakikaya göre: 0 yok, 1 <30, 2 <60, 3 <120, 4 120+.
  */
-export function heatmap(minutesByDay: Map<string, number>, today: string, weeks = 18): HeatCell[][] {
-  const start = addDays(weekStartOf(today), -7 * (weeks - 1));
+export function heatmap(minutesByDay: Map<string, number>, today: string, weeks = 18, weekStartsOn = 0): HeatCell[][] {
+  const start = addDays(weekStartOf(today, weekStartsOn), -7 * (weeks - 1));
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, i) => {
       const date = addDays(start, w * 7 + i);

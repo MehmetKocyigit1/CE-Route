@@ -2,7 +2,12 @@ import "server-only";
 import { and, asc, eq, inArray, lte, notInArray } from "drizzle-orm";
 import { db } from "@/db";
 import { checkQuestion, plan, planTopic, reviewLog, task, topicReview } from "@/db/schema";
-import { todayIso } from "@/lib/dates";
+import { getClock } from "@/lib/clock";
+import { today as todayOf, todayIso } from "@/lib/dates";
+
+async function userToday(userId: string) {
+  return todayOf(await getClock(userId));
+}
 import { firstReviewDate, nextReview, REVIEW_INTERVALS, scoreAnswers } from "@/lib/review";
 
 /**
@@ -11,7 +16,8 @@ import { firstReviewDate, nextReview, REVIEW_INTERVALS, scoreAnswers } from "@/l
  */
 
 /** Konu "bitti" olunca tekrar kaydı açar (varsa dokunmaz) */
-export async function openReview(userId: string, pt: { id: number; planId: string; topicId: string }, doneOn = todayIso()) {
+export async function openReview(userId: string, pt: { id: number; planId: string; topicId: string }, day?: string) {
+  const doneOn = day ?? (await userToday(userId));
   await db
     .insert(topicReview)
     .values({ id: crypto.randomUUID(), userId, planId: pt.planId, planTopicId: pt.id, topicId: pt.topicId, dueDate: firstReviewDate(doneOn) })
@@ -49,14 +55,15 @@ export async function syncReviews(userId: string) {
       where: and(eq(task.userId, userId), eq(task.planTopicId, pt.id), eq(task.status, "tamam")),
       orderBy: (t, { desc }) => desc(t.completedAt),
     });
-    await openReview(userId, pt, last?.completedAt ? todayIso(last.completedAt) : todayIso());
+    const clock = await getClock(userId);
+    await openReview(userId, pt, last?.completedAt ? todayIso(last.completedAt, clock.timezone) : todayOf(clock));
   }
 }
 
 /** Günü gelmiş tekrarlar (sorular cevapsız, doğru şık gönderilmez) */
 export async function getDueReviews(userId: string, opts: { planId?: string; date?: string } = {}) {
   await syncReviews(userId);
-  const date = opts.date ?? todayIso();
+  const date = opts.date ?? (await userToday(userId));
   const rows = await db.query.topicReview.findMany({
     where: and(
       eq(topicReview.userId, userId),
@@ -97,7 +104,8 @@ export type ReviewResult = {
 };
 
 /** Tekrarı puanlar, bir sonraki tarihi belirler ve kaydı tutar. answers: soru sırasıyla seçilen şıklar */
-export async function answerReview(userId: string, reviewId: string, answers: number[], today = todayIso()): Promise<ReviewResult> {
+export async function answerReview(userId: string, reviewId: string, answers: number[], day?: string): Promise<ReviewResult> {
+  const today = day ?? (await userToday(userId));
   const r = await db.query.topicReview.findFirst({
     where: and(eq(topicReview.id, reviewId), eq(topicReview.userId, userId)),
     with: { topic: { with: { questions: { orderBy: asc(checkQuestion.id) } } } },
@@ -133,7 +141,7 @@ export async function reviewStats(userId: string, planId?: string) {
     .select({ status: topicReview.status, dueDate: topicReview.dueDate })
     .from(topicReview)
     .where(and(eq(topicReview.userId, userId), planId ? eq(topicReview.planId, planId) : undefined));
-  const today = todayIso();
+  const today = await userToday(userId);
   const active = rows.filter((r) => r.status === "aktif");
   return {
     due: active.filter((r) => r.dueDate <= today).length,

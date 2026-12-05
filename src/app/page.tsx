@@ -13,10 +13,16 @@ const steps = [
   { title: "Yapay zekânı bağla", text: "Claude veya ChatGPT planını MCP ile sohbetten yönetsin." },
 ];
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ hesap?: string }> }) {
   const session = await getSession();
+  const { hesap } = await searchParams;
   return (
     <div className="flex flex-1 flex-col">
+      {hesap === "silindi" && (
+        <p role="status" className="bg-success/15 px-4 py-3 text-center text-sm font-medium text-success">
+          Hesabın ve bütün verilerin silindi.
+        </p>
+      )}
       <section className="bg-bar text-on-bar">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 pb-16 pt-4 sm:px-6 sm:pb-20">
           <header className="flex items-center justify-between gap-4">

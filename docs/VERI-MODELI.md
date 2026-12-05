@@ -37,7 +37,7 @@ erDiagram
 
 | Tablo | Ne tutar |
 |---|---|
-| `user`, `session`, `account`, `verification` | Hesap ve oturum (Better Auth'un beklediği yapı). Şifre özeti `account.password`'da. |
+| `user`, `session`, `account`, `verification` | Hesap ve oturum (Better Auth'un beklediği yapı). Şifre özeti `account.password`'da. `user.timezone` ve `user.week_starts_on` (0 = pazartesi, 6 = pazar) profil ayarlarıdır; "bugün" ve haftalar bunlara göre hesaplanır. Hesap silinince bütün kullanıcı tabloları `ON DELETE CASCADE` ile silinir. |
 | `area` | Alan (Yapay Zekâ, Siber Güvenlik, Ağlar). |
 | `branch` | Dal: kısa açıklama, popülerlik etiketi, içerik hazır mı (`is_ready`). |
 | `topic` | Konu: seviye (başlangıç/orta/ileri), tahmini saat, isteğe bağlı mı, alt adımlar. |

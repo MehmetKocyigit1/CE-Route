@@ -2,7 +2,8 @@ import "server-only";
 import { and, asc, eq, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { plan, planTopic, task, weeklyReview } from "@/db/schema";
-import { addDays, todayIso, weekStartOf } from "@/lib/dates";
+import { getClock } from "@/lib/clock";
+import { addDays, today, weekStartOf } from "@/lib/dates";
 import { nextStudyDay, paceFactor, scheduleWeek } from "@/lib/scheduler";
 import { dropUnusedReview, openReview } from "@/lib/reviews";
 
@@ -30,10 +31,12 @@ async function ownedTask(userId: string, taskId: string) {
  * Haftayı planlar: geçmiş haftalardan kalan bitmemiş görevleri bu haftaya taşır,
  * kalan süreyi plandaki sıradaki alt adımlarla doldurur. Hafta zaten planlıysa sadece taşıma yapar.
  */
-export async function planWeek(userId: string, planId: string, weekStart = weekStartOf(todayIso())) {
+export async function planWeek(userId: string, planId: string, week?: string) {
   const p = await ownedPlan(userId, planId);
-  const today = todayIso();
-  const fromDate = weekStart > today ? weekStart : today;
+  const clock = await getClock(userId);
+  const now = today(clock);
+  const weekStart = weekStartOf(week ?? now, clock.weekStartsOn);
+  const fromDate = weekStart > now ? weekStart : now;
 
   const topics = await db.query.planTopic.findMany({
     where: and(eq(planTopic.planId, planId), inArray(planTopic.status, ["bekliyor", "devam"])),
@@ -102,9 +105,11 @@ export async function getWeekTasks(userId: string, planId: string, weekStart: st
 }
 
 /** Tüm aktif planlardaki belirli bir günün görevleri */
-export async function getDayTasks(userId: string, date = todayIso()) {
+export async function getDayTasks(userId: string, day?: string) {
+  const date = day ?? today(await getClock(userId));
+  const activePlans = db.select({ id: plan.id }).from(plan).where(and(eq(plan.userId, userId), eq(plan.status, "aktif")));
   return db.query.task.findMany({
-    where: and(eq(task.userId, userId), eq(task.dueDate, date)),
+    where: and(eq(task.userId, userId), eq(task.dueDate, date), inArray(task.planId, activePlans)),
     orderBy: asc(task.createdAt),
     with: { plan: { with: { branch: true } }, planTopic: { with: { topic: true } } },
   });
@@ -192,11 +197,13 @@ export async function postponeTask(userId: string, taskId: string, toDate?: stri
   const t = await ownedTask(userId, taskId);
   if (t.status === "tamam") throw new Error("Tamamlanmış görev ertelenemez");
   const p = await ownedPlan(userId, t.planId);
-  const base = t.dueDate < todayIso() ? todayIso() : t.dueDate;
+  const clock = await getClock(userId);
+  const now = today(clock);
+  const base = t.dueDate < now ? now : t.dueDate;
   const dueDate = toDate ?? nextStudyDay(base, p.studyDays);
   await db
     .update(task)
-    .set({ dueDate, weekStart: weekStartOf(dueDate), postponeCount: t.postponeCount + 1 })
+    .set({ dueDate, weekStart: weekStartOf(dueDate, clock.weekStartsOn), postponeCount: t.postponeCount + 1 })
     .where(and(eq(task.id, t.id), eq(task.userId, userId)));
   return { id: t.id, title: t.title, dueDate };
 }
@@ -206,7 +213,8 @@ export async function addTask(
   input: { planId: string; title: string; dueDate?: string; estimatedMinutes?: number; notes?: string; source?: "kullanici" | "yz" },
 ) {
   await ownedPlan(userId, input.planId);
-  const dueDate = input.dueDate ?? todayIso();
+  const clock = await getClock(userId);
+  const dueDate = input.dueDate ?? today(clock);
   const id = crypto.randomUUID();
   await db.insert(task).values({
     id,
@@ -214,7 +222,7 @@ export async function addTask(
     planId: input.planId,
     title: input.title,
     notes: input.notes ?? null,
-    weekStart: weekStartOf(dueDate),
+    weekStart: weekStartOf(dueDate, clock.weekStartsOn),
     dueDate,
     estimatedMinutes: input.estimatedMinutes ?? 30,
     source: input.source ?? "kullanici",

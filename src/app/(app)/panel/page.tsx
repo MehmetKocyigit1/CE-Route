@@ -8,7 +8,8 @@ import { requireUser } from "@/lib/auth";
 import { getPlans } from "@/lib/plans";
 import { TaskItem } from "@/components/plan/task-item";
 import { getDayTasks } from "@/lib/tasks";
-import { formatDay, todayIso } from "@/lib/dates";
+import { clockOf } from "@/lib/clock";
+import { formatDay, today } from "@/lib/dates";
 import { StreakCard } from "@/components/activity/streak-card";
 import { ReviewCard } from "@/components/review/review-card";
 import { getActivity } from "@/lib/activity";
@@ -16,10 +17,13 @@ import { getDueReviews } from "@/lib/reviews";
 
 export const metadata = { title: "Panel · CE-Route" };
 
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+
 export default async function PanelPage() {
   const user = await requireUser();
-  const [plans, todayTasks, reviews, activity] = await Promise.all([
+  const [plans, archived, todayTasks, reviews, activity] = await Promise.all([
     getPlans(user.id),
+    getPlans(user.id, "arsiv"),
     getDayTasks(user.id),
     getDueReviews(user.id),
     getActivity(user.id),
@@ -30,7 +34,7 @@ export default async function PanelPage() {
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Merhaba, {user.name}</h1>
         <p className="mt-1 text-muted-foreground">
-          {formatDay(todayIso())} · {todayTasks.length === 0 ? "Bugün için görev yok." : open === 0 ? "Bugünün görevleri bitti, tebrikler!" : `Bugün ${open} görevin var.`}
+          {formatDay(today(clockOf(user)))} · {todayTasks.length === 0 ? "Bugün için görev yok." : open === 0 ? "Bugünün görevleri bitti, tebrikler!" : `Bugün ${open} görevin var.`}
           {reviews.length > 0 && ` ${reviews.length} konu tekrar bekliyor.`}
         </p>
       </header>
@@ -106,6 +110,23 @@ export default async function PanelPage() {
                 </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+      {archived.length > 0 && (
+        <section aria-labelledby="arsiv" className="flex flex-col gap-3">
+          <h2 id="arsiv" className="text-lg font-extrabold text-muted-foreground">
+            Arşivdeki planlar
+          </h2>
+          <ul className="flex flex-col gap-1">
+            {archived.map((p) => (
+              <li key={p.id}>
+                <Link href={`/plan/${p.id}`} className="flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-sm hover:bg-muted">
+                  <span className="font-semibold">{p.branch.name}</span>
+                  <span className="text-muted-foreground">{dateFmt.format(p.createdAt)} oluşturuldu</span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       )}

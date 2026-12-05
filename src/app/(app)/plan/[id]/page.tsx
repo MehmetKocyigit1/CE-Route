@@ -12,7 +12,9 @@ import { Card } from "@/components/ui/card";
 import { LEVEL_LABEL } from "@/content/catalog";
 import { listApiKeys } from "@/lib/api-keys";
 import { requireUser } from "@/lib/auth";
-import { addDays, DAY_LONG, DAY_SHORT, formatDay, todayIso, weekday, weekStartOf } from "@/lib/dates";
+import { clockOf } from "@/lib/clock";
+import { addDays, DAY_LONG, DAY_SHORT, formatDay, orderedDays, today as todayOf, weekday, weekStartOf } from "@/lib/dates";
+import { PlanSettings } from "@/components/plan/plan-settings";
 import { paceText, weeklyAdvice } from "@/lib/scheduler";
 import { getPace, getReviews, getWeekTasks, weekSummary } from "@/lib/tasks";
 import { getDueReviews, reviewStats } from "@/lib/reviews";
@@ -38,9 +40,11 @@ export default async function PlanPage({
   const plan = await getPlan(user.id, id);
   if (!plan) notFound();
 
-  const today = todayIso();
-  const thisWeek = weekStartOf(today);
-  const week = hafta && /^\d{4}-\d{2}-\d{2}$/.test(hafta) ? weekStartOf(hafta) : thisWeek;
+  const clock = clockOf(user);
+  const today = todayOf(clock);
+  const thisWeek = weekStartOf(today, clock.weekStartsOn);
+  const week = hafta && /^\d{4}-\d{2}-\d{2}$/.test(hafta) ? weekStartOf(hafta, clock.weekStartsOn) : thisWeek;
+  const archived = plan.status === "arsiv";
   const [weekTasks, summary, reviews, apiKeys, pace, dueReviews, rStats] = await Promise.all([
     getWeekTasks(user.id, plan.id, week),
     weekSummary(user.id, plan.id, week),
@@ -72,6 +76,11 @@ export default async function PlanPage({
           Planın hazır. Bildiğin konular atlandı, kalanlar ön koşullara göre sıralandı.
         </p>
       )}
+      {archived && (
+        <p role="status" className="rounded-xl bg-muted px-4 py-3 text-sm font-medium">
+          Bu plan arşivde. Görevleri panelde görünmez; aşağıdaki Plan ayarları bölümünden geri alabilirsin.
+        </p>
+      )}
       <header className="flex flex-col gap-2">
         <span aria-hidden className="h-1.5 w-14 rounded-full bg-line" />
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{plan.branch.name}</h1>
@@ -85,7 +94,7 @@ export default async function PlanPage({
           <Badge>
             <Clock aria-hidden className="size-3.5" /> Haftada {plan.weeklyHours} saat
           </Badge>
-          <Badge>{plan.studyDays.map((d) => DAY_SHORT[d]).join(", ")}</Badge>
+          <Badge>{orderedDays(clock.weekStartsOn).filter((d) => plan.studyDays.includes(d)).map((d) => DAY_SHORT[d]).join(", ")}</Badge>
           <Badge>Tahmini {weeks} hafta</Badge>
         </div>
       </header>
@@ -232,6 +241,16 @@ export default async function PlanPage({
       )}
 
       <ImprovePlanCard planId={plan.id} providers={apiKeys.map((k) => k.provider)} />
+
+      <PlanSettings
+        planId={plan.id}
+        branchId={plan.branchId}
+        goal={plan.goal}
+        weeklyHours={plan.weeklyHours}
+        studyDays={plan.studyDays}
+        dayOrder={orderedDays(clock.weekStartsOn)}
+        archived={archived}
+      />
 
       <section aria-labelledby="konular" className="flex flex-col gap-3">
         <h2 id="konular" className="text-xl font-extrabold">

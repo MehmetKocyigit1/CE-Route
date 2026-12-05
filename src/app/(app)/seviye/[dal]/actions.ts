@@ -5,7 +5,8 @@ import { z } from "zod";
 import { GOALS } from "@/lib/constants";
 import { requireUser } from "@/lib/auth";
 import { createPlanFromAssessment } from "@/lib/plans";
-import { addDays, todayIso, weekStartOf } from "@/lib/dates";
+import { clockOf } from "@/lib/clock";
+import { addDays, today, weekStartOf } from "@/lib/dates";
 import { planWeek } from "@/lib/tasks";
 
 const schema = z.object({
@@ -27,10 +28,11 @@ export async function submitAssessment(raw: unknown): Promise<SubmitResult> {
     ...parsed.data,
     studyDays: [...new Set(parsed.data.studyDays)].sort(),
     userId: user.id,
-    startDate: todayIso(),
+    startDate: today(clockOf(user)),
   });
   // İlk haftanın görevlerini oluştur; bu haftada çalışma günü kalmadıysa gelecek haftayı planla
-  const thisWeek = weekStartOf(todayIso());
+  const clock = clockOf(user);
+  const thisWeek = weekStartOf(today(clock), clock.weekStartsOn);
   const first = await planWeek(user.id, planId, thisWeek);
   if (first.added === 0) await planWeek(user.id, planId, addDays(thisWeek, 7));
   redirect(`/plan/${planId}?yeni=1`);

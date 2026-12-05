@@ -7,7 +7,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { area, branch, plan, topic, topicAssessment } from "@/db/schema";
-import { todayIso, weekStartOf } from "@/lib/dates";
+import { getClock } from "@/lib/clock";
+import { today, weekStartOf } from "@/lib/dates";
 import { estimateWeeks, GOAL_LABEL, SELF_LEVEL_LABEL, type SelfLevel } from "@/lib/planner";
 import { getPlan, getPlans, reorderPlan } from "@/lib/plans";
 import * as tasks from "@/lib/tasks";
@@ -116,12 +117,13 @@ export function createMcpServer(userId: string) {
     { plan_id: z.string().uuid().optional(), hafta: isoDate.optional().describe("Haftanın herhangi bir günü") },
     async ({ plan_id, hafta }) => {
       const pid = await resolvePlanId(userId, plan_id);
-      const week = weekStartOf(hafta ?? todayIso());
+      const clock = await getClock(userId);
+      const week = weekStartOf(hafta ?? today(clock), clock.weekStartsOn);
       const list = await tasks.getWeekTasks(userId, pid, week);
       return {
         plan_id: pid,
         hafta_baslangic: week,
-        bugun: todayIso(),
+        bugun: today(clock),
         gorevler: list.map((t) => ({
           gorev_id: t.id,
           baslik: t.title,
@@ -142,7 +144,7 @@ export function createMcpServer(userId: string) {
     "Tüm aktif planlardaki bugünün (veya verilen günün) görevlerini getirir.",
     { gun: isoDate.optional() },
     async ({ gun }) => {
-      const list = await tasks.getDayTasks(userId, gun ?? todayIso());
+      const list = await tasks.getDayTasks(userId, gun);
       return list.map((t) => ({
         gorev_id: t.id,
         baslik: t.title,
@@ -201,7 +203,8 @@ export function createMcpServer(userId: string) {
     },
     async ({ plan_id, hafta, kapat, not, yeni_haftalik_saat }) => {
       const pid = await resolvePlanId(userId, plan_id);
-      const week = weekStartOf(hafta ?? todayIso());
+      const clock = await getClock(userId);
+      const week = weekStartOf(hafta ?? today(clock), clock.weekStartsOn);
       if (kapat) return tasks.closeWeek(userId, pid, week, { note: not, newWeeklyHours: yeni_haftalik_saat });
       const [summary, reviews, activity, pace, rStats] = await Promise.all([
         tasks.weekSummary(userId, pid, week),

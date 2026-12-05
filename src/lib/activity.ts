@@ -2,7 +2,8 @@ import "server-only";
 import { and, eq, gte, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { plan, reviewLog, task } from "@/db/schema";
-import { addDays, todayIso } from "@/lib/dates";
+import { getClock } from "@/lib/clock";
+import { addDays, today as todayOf, todayIso } from "@/lib/dates";
 import { computeStreak, heatmap } from "@/lib/streak";
 
 /** Bir tekrarın ısı haritasında sayıldığı süre (dakika) */
@@ -12,7 +13,9 @@ export const REVIEW_MINUTES = 5;
  * Kullanıcının çalışma geçmişi: seri ve ısı haritası.
  * Görevlerde ölçülen gerçek süre varsa o, yoksa tahmini süre sayılır. Son 400 güne bakılır.
  */
-export async function getActivity(userId: string, today = todayIso()) {
+export async function getActivity(userId: string, day?: string) {
+  const clock = await getClock(userId);
+  const today = day ?? todayOf(clock);
   const since = addDays(today, -400);
   const [done, logs, plans] = await Promise.all([
     db
@@ -24,13 +27,13 @@ export async function getActivity(userId: string, today = todayIso()) {
   ]);
   const minutes = new Map<string, number>();
   const add = (day: string, m: number) => minutes.set(day, (minutes.get(day) ?? 0) + m);
-  for (const t of done) add(todayIso(t.completedAt!), t.actual ?? t.estimated);
+  for (const t of done) add(todayIso(t.completedAt!, clock.timezone), t.actual ?? t.estimated);
   for (const l of logs) add(l.day, REVIEW_MINUTES);
 
   const studyDays = [...new Set(plans.flatMap((p) => p.studyDays))];
   return {
-    streak: computeStreak(minutes.keys(), studyDays, today),
-    heat: heatmap(minutes, today),
+    streak: computeStreak(minutes.keys(), studyDays, today, clock.weekStartsOn),
+    heat: heatmap(minutes, today, 18, clock.weekStartsOn),
     studyDays,
   };
 }

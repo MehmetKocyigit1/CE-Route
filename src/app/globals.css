@@ -24,8 +24,9 @@
   --line: var(--line-default);
 }
 
+/* Koyu tema: Ayarlar'dan "Sistem" seçiliyse cihaz ayarı izlenir, "Açık"/"Koyu" seçilirse o uygulanır */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="acik"]) {
     --primary: #ffc233;
     --on-primary: #14213d;
     --accent: #ffb86b;
@@ -44,7 +45,30 @@
     --line-siber: #9775fa;
     --line-ag: #38d9a9;
     --line-default: #9aa6bf;
+    color-scheme: dark;
   }
+}
+
+:root[data-theme="koyu"] {
+  --primary: #ffc233;
+  --on-primary: #14213d;
+  --accent: #ffb86b;
+  --signal: #ffc233;
+  --success: #3dd6bf;
+  --background: #0d1524;
+  --card: #15203a;
+  --foreground: #e7ebf3;
+  --muted: #1e2a46;
+  --muted-foreground: #9aa6bf;
+  --border: #2a3756;
+  --destructive: #ff8787;
+  --bar: #0a101d;
+  --on-bar: #e7ebf3;
+  --line-yz: #f06595;
+  --line-siber: #9775fa;
+  --line-ag: #38d9a9;
+  --line-default: #9aa6bf;
+  color-scheme: dark;
 }
 
 @theme inline {

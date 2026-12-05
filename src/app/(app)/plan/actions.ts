@@ -5,7 +5,8 @@ import { z } from "zod";
 import { type ImproveResult, improvePlan } from "@/lib/ai/improve";
 import { AiError } from "@/lib/ai/providers";
 import { requireUser } from "@/lib/auth";
-import { AI_PROVIDERS } from "@/lib/constants";
+import { AI_PROVIDERS, GOALS } from "@/lib/constants";
+import { setPlanArchived, updatePlanSettings } from "@/lib/plan-settings";
 import { answerReview, type ReviewResult } from "@/lib/reviews";
 import * as tasks from "@/lib/tasks";
 
@@ -117,4 +118,39 @@ export async function improvePlanAction(
     console.error("YZ iyileştirme hatası", e);
     return { error: "Beklenmeyen bir hata oldu, plan değişmedi." };
   }
+}
+
+const settingsSchema = z.object({
+  planId: id,
+  goal: z.enum(GOALS),
+  weeklyHours: z.coerce.number().int().min(1, "Haftada en az 1 saat").max(60, "Haftada en fazla 60 saat"),
+  studyDays: z.array(z.coerce.number().int().min(0).max(6)).min(1, "En az bir çalışma günü seç").max(7),
+});
+
+export async function updatePlanSettingsAction(
+  _: unknown,
+  form: FormData,
+): Promise<{ error?: string; changes?: string[] }> {
+  const user = await requireUser();
+  const parsed = settingsSchema.safeParse({
+    planId: form.get("planId"),
+    goal: form.get("goal"),
+    weeklyHours: form.get("weeklyHours"),
+    studyDays: form.getAll("studyDays"),
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Form hatalı" };
+  const { planId, ...input } = parsed.data;
+  try {
+    const changes = await updatePlanSettings(user.id, planId, input);
+    refresh();
+    return { changes };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Kaydedilemedi" };
+  }
+}
+
+export async function setPlanArchivedAction(planId: string, archived: boolean) {
+  const user = await requireUser();
+  await setPlanArchived(user.id, id.parse(planId), z.boolean().parse(archived));
+  refresh();
 }
