@@ -15,6 +15,20 @@
       "when": 1796436404245,
       "tag": "0001_gorev_alt_adim",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796436830477,
+      "tag": "0002_erisim_anahtari",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796437301897,
+      "tag": "0003_oauth",
+      "breakpoints": true
     }
   ]
 }

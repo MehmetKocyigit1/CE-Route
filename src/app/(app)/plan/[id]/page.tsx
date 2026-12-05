@@ -1,6 +1,7 @@
 import { CheckCircle2, ChevronLeft, ChevronRight, Circle, CircleDashed, CircleDot, Clock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ImprovePlanCard } from "@/components/plan/improve-plan-card";
 import { AddTaskForm } from "@/components/plan/add-task-form";
 import { PlanWeekButton } from "@/components/plan/plan-week-button";
 import { TaskItem } from "@/components/plan/task-item";
@@ -9,6 +10,7 @@ import { ProgressBar } from "@/components/plan/progress-bar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { LEVEL_LABEL } from "@/content/catalog";
+import { listApiKeys } from "@/lib/api-keys";
 import { requireUser } from "@/lib/auth";
 import { addDays, DAY_LONG, DAY_SHORT, formatDay, todayIso, weekday, weekStartOf } from "@/lib/dates";
 import { weeklyAdvice } from "@/lib/scheduler";
@@ -41,10 +43,11 @@ export default async function PlanPage({
   const today = todayIso();
   const thisWeek = weekStartOf(today);
   const week = hafta && /^\d{4}-\d{2}-\d{2}$/.test(hafta) ? weekStartOf(hafta) : thisWeek;
-  const [weekTasks, summary, reviews] = await Promise.all([
+  const [weekTasks, summary, reviews, apiKeys] = await Promise.all([
     getWeekTasks(user.id, plan.id, week),
     weekSummary(user.id, plan.id, week),
     getReviews(user.id, plan.id),
+    listApiKeys(user.id),
   ]);
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i));
   const advice = weeklyAdvice(summary.done, summary.total, plan.weeklyHours);
@@ -193,6 +196,8 @@ export default async function PlanPage({
           </ul>
         </section>
       )}
+
+      <ImprovePlanCard planId={plan.id} providers={apiKeys.map((k) => k.provider)} />
 
       <section aria-labelledby="konular" className="flex flex-col gap-3">
         <h2 id="konular" className="text-lg font-bold">

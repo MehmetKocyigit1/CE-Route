@@ -1,12 +1,13 @@
 "use client";
 
-import { Compass, LayoutDashboard } from "lucide-react";
+import { Compass, LayoutDashboard, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export const navItems = [
   { href: "/panel", label: "Panel", icon: LayoutDashboard },
   { href: "/kesfet", label: "Keşfet", icon: Compass },
+  { href: "/ayarlar", label: "Ayarlar", icon: Settings },
 ];
 
 /** Masaüstünde üst menü, telefonda alttaki sabit çubuk */
