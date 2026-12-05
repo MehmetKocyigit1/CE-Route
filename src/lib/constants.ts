@@ -8,3 +8,4 @@ export const PLAN_TOPIC_STATUS = ["bekliyor", "devam", "bitti", "atlandi"] as co
 export const TASK_STATUS = ["yapilacak", "tamam", "ertelendi"] as const;
 export const TASK_SOURCE = ["plan", "kullanici", "yz"] as const;
 export const AI_PROVIDERS = ["anthropic", "openai"] as const;
+export const REVIEW_STATUS = ["aktif", "kalici"] as const;

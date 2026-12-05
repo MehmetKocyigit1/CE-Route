@@ -5,7 +5,7 @@
  *  1) Katalog (herkes için ortak, repodaki içerik dosyalarından "seed" ile dolar):
  *     area → branch → topic (+ ön koşullar, kaynaklar, kontrol soruları)
  *  2) Kullanıcı verisi (her satırda user_id var, sorgular hep user_id ile filtrelenir):
- *     plan, plan_topic, topic_assessment, task, weekly_review, api_key
+ *     plan, plan_topic, topic_assessment, task, weekly_review, topic_review, review_log, api_key
  *  Hesap tabloları (user, session, account, verification) Better Auth'un beklediği yapıdadır.
  */
 import { relations } from "drizzle-orm";
@@ -33,6 +33,7 @@ import {
   TASK_STATUS,
   TASK_SOURCE,
   AI_PROVIDERS,
+  REVIEW_STATUS,
 } from "@/lib/constants";
 
 export {
@@ -45,6 +46,7 @@ export {
   TASK_STATUS,
   TASK_SOURCE,
   AI_PROVIDERS,
+  REVIEW_STATUS,
 };
 
 const id = (name = "id") => varchar(name, { length: 36 });
@@ -322,6 +324,10 @@ export const task = mysqlTable(
     source: mysqlEnum("source", TASK_SOURCE).notNull().default("plan"),
     /** Kaç kez ertelendi (haftalık özette gösterilir) */
     postponeCount: int("postpone_count").notNull().default(0),
+    /** Odak sayacıyla ölçülen gerçek süre (dakika, toplam). Ölçülmediyse null. */
+    actualMinutes: int("actual_minutes"),
+    /** Sayaç çalışıyorsa başladığı an */
+    timerStartedAt: timestamp("timer_started_at", { fsp: 3 }),
     completedAt: timestamp("completed_at", { fsp: 3 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -356,6 +362,59 @@ export const weeklyReview = mysqlTable(
   (t) => [uniqueIndex("review_plan_week_unique").on(t.planId, t.weekStart)],
 );
 
+
+/**
+ * Aralıklı tekrar: biten her plan konusu için bir tekrar kaydı. Konunun kontrol soruları
+ * 1, 3, 7, 21, 60 gün aralıkla sorulur (kurallar: src/lib/review.ts).
+ */
+export const topicReview = mysqlTable(
+  "topic_review",
+  {
+    id: id().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    planId: id("plan_id")
+      .notNull()
+      .references(() => plan.id, { onDelete: "cascade" }),
+    planTopicId: int("plan_topic_id")
+      .notNull()
+      .references(() => planTopic.id, { onDelete: "cascade" }),
+    topicId: varchar("topic_id", { length: 120 })
+      .notNull()
+      .references(() => topic.id, { onDelete: "cascade" }),
+    /** Kaçıncı aralıkta (0 = ilk tekrar, 1 gün sonra) */
+    step: int("step").notNull().default(0),
+    dueDate: date("due_date", { mode: "string" }).notNull(),
+    status: mysqlEnum("status", REVIEW_STATUS).notNull().default("aktif"),
+    reviewCount: int("review_count").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("topic_review_plan_topic").on(t.planTopicId),
+    index("topic_review_user_due_idx").on(t.userId, t.status, t.dueDate),
+  ],
+);
+
+/** Her tekrar cevabının kaydı (seri ve ısı haritası için de kullanılır) */
+export const reviewLog = mysqlTable(
+  "review_log",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: id("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    reviewId: id("review_id")
+      .notNull()
+      .references(() => topicReview.id, { onDelete: "cascade" }),
+    reviewedOn: date("reviewed_on", { mode: "string" }).notNull(),
+    correct: int("correct").notNull(),
+    total: int("total").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("review_log_user_day_idx").on(t.userId, t.reviewedOn)],
+);
 
 /** Kullanıcının kendi YZ API anahtarı (şifrelenmiş saklanır) */
 export const apiKey = mysqlTable(
@@ -661,6 +720,15 @@ export const topicAssessmentRelations = relations(topicAssessment, ({ one }) => 
 export const taskRelations = relations(task, ({ one }) => ({
   plan: one(plan, { fields: [task.planId], references: [plan.id] }),
   planTopic: one(planTopic, { fields: [task.planTopicId], references: [planTopic.id] }),
+}));
+export const topicReviewRelations = relations(topicReview, ({ one, many }) => ({
+  plan: one(plan, { fields: [topicReview.planId], references: [plan.id] }),
+  planTopic: one(planTopic, { fields: [topicReview.planTopicId], references: [planTopic.id] }),
+  topic: one(topic, { fields: [topicReview.topicId], references: [topic.id] }),
+  logs: many(reviewLog),
+}));
+export const reviewLogRelations = relations(reviewLog, ({ one }) => ({
+  review: one(topicReview, { fields: [reviewLog.reviewId], references: [topicReview.id] }),
 }));
 export const weeklyReviewRelations = relations(weeklyReview, ({ one }) => ({
   plan: one(plan, { fields: [weeklyReview.planId], references: [plan.id] }),

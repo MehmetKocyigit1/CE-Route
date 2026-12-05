@@ -7,6 +7,7 @@ import { AiError } from "@/lib/ai/providers";
 import { requireUser } from "@/lib/auth";
 import { AI_PROVIDERS, GOALS } from "@/lib/constants";
 import { setPlanArchived, updatePlanSettings } from "@/lib/plan-settings";
+import { answerReview, type ReviewResult } from "@/lib/reviews";
 import * as tasks from "@/lib/tasks";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -21,6 +22,30 @@ export async function toggleTaskAction(taskId: string, done: boolean) {
   const user = await requireUser();
   await tasks.setTaskDone(user.id, id.parse(taskId), z.boolean().parse(done));
   refresh();
+}
+
+export async function startTimerAction(taskId: string) {
+  const user = await requireUser();
+  await tasks.startTimer(user.id, id.parse(taskId));
+  refresh();
+}
+
+export async function stopTimerAction(taskId: string) {
+  const user = await requireUser();
+  await tasks.stopTimer(user.id, id.parse(taskId));
+  refresh();
+}
+
+export async function answerReviewAction(reviewId: string, answers: number[]): Promise<{ result?: ReviewResult; error?: string }> {
+  const user = await requireUser();
+  const parsed = z.array(z.number().int().min(0).max(20)).max(10).safeParse(answers);
+  if (!parsed.success) return { error: "Geçersiz cevap" };
+  try {
+    // Sayfa burada yenilenmez: sonuç ekranda kalsın, kullanıcı "Tamam" deyince yenilenir
+    return { result: await answerReview(user.id, id.parse(reviewId), parsed.data) };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Tekrar kaydedilemedi" };
+  }
 }
 
 export async function postponeTaskAction(taskId: string) {

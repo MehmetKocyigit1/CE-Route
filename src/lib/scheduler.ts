@@ -23,9 +23,12 @@ export type NewTask = {
   dueDate: string;
 };
 
-/** Bir alt adımın süresi: konunun planlanan saati alt adımlara eşit bölünür, 15 dk'ya yuvarlanır. */
-export function subtaskMinutes(t: Pick<SchedulerTopic, "plannedHours" | "subtasks">): number {
-  const raw = (t.plannedHours * 60) / Math.max(1, t.subtasks.length);
+/**
+ * Bir alt adımın süresi: konunun planlanan saati alt adımlara eşit bölünür, kişinin temposuyla
+ * (gerçek süre / tahmini süre) çarpılır, 15 dk'ya yuvarlanır.
+ */
+export function subtaskMinutes(t: Pick<SchedulerTopic, "plannedHours" | "subtasks">, pace = 1): number {
+  const raw = ((t.plannedHours * 60) / Math.max(1, t.subtasks.length)) * pace;
   return Math.max(15, Math.round(raw / 15) * 15);
 }
 
@@ -41,6 +44,8 @@ export function scheduleWeek(opts: {
   studyDays: number[];
   topics: SchedulerTopic[];
   carried: CarriedTask[];
+  /** Kişinin temposu (bkz. paceFactor); verilmezse 1 */
+  pace?: number;
 }): { newTasks: NewTask[]; carried: { id: string; dueDate: string }[] } {
   const days = opts.studyDays
     .map((d) => dayInWeek(opts.weekStart, d))
@@ -63,7 +68,7 @@ export function scheduleWeek(opts: {
 
   const newTasks: NewTask[] = [];
   outer: for (const t of opts.topics) {
-    const minutes = subtaskMinutes(t);
+    const minutes = subtaskMinutes(t, opts.pace ?? 1);
     for (let i = 0; i < t.subtasks.length; i++) {
       if (t.scheduledIndexes.includes(i)) continue;
       // Bütçe bittiyse dur (ama hafta tamamen boş kalmasın diye en az bir görev ekle)
@@ -95,4 +100,30 @@ export function weeklyAdvice(done: number, total: number, weeklyHours: number): 
     text: "Bu hafta plan biraz ağır geldi. Haftalık süreyi azaltmak planı daha gerçekçi yapar.",
     suggestedHours: Math.max(1, Math.round(weeklyHours * 0.75)),
   };
+}
+
+/** Tempo hesabı için en az kaç ölçülmüş görev gerekir */
+export const PACE_MIN_SAMPLES = 3;
+
+/**
+ * Kişinin temposu: sayaçla ölçülen görevlerde gerçek süre / tahmini süre.
+ * Son 20 ölçüm kullanılır, 0.5 ile 2 arasında tutulur, 0.05'e yuvarlanır.
+ * Yeterli ölçüm yoksa 1 (tahmin olduğu gibi kalır).
+ */
+export function paceFactor(samples: { estimatedMinutes: number; actualMinutes: number }[]): { pace: number; samples: number } {
+  const recent = samples.filter((s) => s.estimatedMinutes > 0 && s.actualMinutes > 0).slice(-20);
+  if (recent.length < PACE_MIN_SAMPLES) return { pace: 1, samples: recent.length };
+  const est = recent.reduce((a, s) => a + s.estimatedMinutes, 0);
+  const act = recent.reduce((a, s) => a + s.actualMinutes, 0);
+  const pace = Math.min(2, Math.max(0.5, Math.round((act / est) * 20) / 20));
+  return { pace, samples: recent.length };
+}
+
+/** Tempoyu insanca anlatır */
+export function paceText(pace: number): string {
+  const pct = Math.round(Math.abs(pace - 1) * 100);
+  if (pct < 5) return "Görevleri tahmini sürede bitiriyorsun.";
+  return pace > 1
+    ? `Görevleri tahminden %${pct} daha uzun sürede bitiriyorsun; yeni görevlerin süresi buna göre uzatıldı.`
+    : `Görevleri tahminden %${pct} daha kısa sürede bitiriyorsun; yeni görevlerin süresi buna göre kısaltıldı.`;
 }

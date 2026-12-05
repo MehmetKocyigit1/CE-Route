@@ -6,9 +6,11 @@ import {
   apiKey,
   plan,
   planTopic,
+  reviewLog,
   session,
   task,
   topicAssessment,
+  topicReview,
   user,
   weeklyReview,
 } from "@/db/schema";
@@ -114,12 +116,14 @@ export async function exportUserData(userId: string) {
     .select({ id: user.id, name: user.name, email: user.email, timezone: user.timezone, weekStartsOn: user.weekStartsOn, createdAt: user.createdAt })
     .from(user)
     .where(eq(user.id, userId));
-  const [plans, topics, assessments, tasks, reviews, keys, tokens, connections, sessions] = await Promise.all([
+  const [plans, topics, assessments, tasks, reviews, repeats, repeatLog, keys, tokens, connections, sessions] = await Promise.all([
     db.select().from(plan).where(eq(plan.userId, userId)),
     db.select().from(planTopic).where(eq(planTopic.userId, userId)),
     db.select().from(topicAssessment).where(eq(topicAssessment.userId, userId)),
     db.select().from(task).where(eq(task.userId, userId)),
     db.select().from(weeklyReview).where(eq(weeklyReview.userId, userId)),
+    db.select().from(topicReview).where(eq(topicReview.userId, userId)),
+    db.select().from(reviewLog).where(eq(reviewLog.userId, userId)),
     db.select({ provider: apiKey.provider, lastFour: apiKey.lastFour, createdAt: apiKey.createdAt }).from(apiKey).where(eq(apiKey.userId, userId)),
     db
       .select({ name: accessToken.name, prefix: accessToken.prefix, lastUsedAt: accessToken.lastUsedAt, createdAt: accessToken.createdAt })
@@ -136,6 +140,8 @@ export async function exportUserData(userId: string) {
     seviye_tespiti: assessments,
     gorevler: tasks,
     haftalik_ozetler: reviews,
+    tekrarlar: repeats,
+    tekrar_gecmisi: repeatLog,
     yz_api_anahtarlari: keys,
     erisim_anahtarlari: tokens,
     bagli_uygulamalar: connections.map((c) => ({ ad: c.name, izinler: c.scopes, tarih: c.createdAt })),

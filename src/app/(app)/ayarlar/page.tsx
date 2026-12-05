@@ -248,7 +248,7 @@ export default async function AyarlarPage() {
         <Card className="flex flex-col gap-3">
           <h3 className="font-semibold">Verini indir</h3>
           <p className="text-sm text-muted-foreground">
-            Planların, seviye tespitin, görevlerin, haftalık özetlerin ve bağlantıların tek bir JSON dosyasında. Şifren ve API
+            Planların, seviye tespitin, görevlerin, haftalık özetlerin, tekrarların ve bağlantıların tek bir JSON dosyasında. Şifren ve API
             anahtarlarının kendisi dosyaya konmaz.
           </p>
           <div>

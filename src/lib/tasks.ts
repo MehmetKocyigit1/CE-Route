@@ -1,10 +1,14 @@
 import "server-only";
-import { and, asc, eq, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { plan, planTopic, task, weeklyReview } from "@/db/schema";
 import { getClock } from "@/lib/clock";
 import { addDays, today, weekStartOf } from "@/lib/dates";
-import { nextStudyDay, scheduleWeek } from "@/lib/scheduler";
+import { nextStudyDay, paceFactor, scheduleWeek } from "@/lib/scheduler";
+import { dropUnusedReview, openReview } from "@/lib/reviews";
+
+/** Sayaç açık unutulursa bir seferde en fazla bu kadar dakika sayılır */
+export const TIMER_MAX_MINUTES = 240;
 
 /**
  * Görev ve haftalık takip işlemleri. Hem web sayfaları hem MCP araçları bunları kullanır.
@@ -48,6 +52,7 @@ export async function planWeek(userId: string, planId: string, week?: string) {
     .from(task)
     .where(and(eq(task.planId, planId), eq(task.weekStart, weekStart), ne(task.status, "ertelendi")));
   const alreadyPlanned = Number(existingThisWeek[0]?.n ?? 0) > 0;
+  const { pace } = await getPace(userId, planId);
 
   const result = scheduleWeek({
     weekStart,
@@ -55,6 +60,7 @@ export async function planWeek(userId: string, planId: string, week?: string) {
     weeklyHours: p.weeklyHours,
     studyDays: p.studyDays,
     carried: carriedRows.map((c) => ({ id: c.id, estimatedMinutes: c.estimatedMinutes })),
+    pace,
     topics: alreadyPlanned
       ? []
       : topics.map((t) => ({
@@ -109,7 +115,20 @@ export async function getDayTasks(userId: string, day?: string) {
   });
 }
 
-/** Konu durumunu görevlerine göre günceller (bekliyor → devam → bitti) */
+/**
+ * Kişinin bu plandaki temposu: sayaçla ölçülmüş, tamamlanmış plan görevlerinden hesaplanır.
+ * Yeni haftalar planlanırken alt adım süreleri bununla çarpılır.
+ */
+export async function getPace(userId: string, planId: string) {
+  const rows = await db
+    .select({ estimatedMinutes: task.estimatedMinutes, actualMinutes: task.actualMinutes })
+    .from(task)
+    .where(and(eq(task.userId, userId), eq(task.planId, planId), eq(task.status, "tamam"), eq(task.source, "plan"), isNotNull(task.actualMinutes)))
+    .orderBy(asc(task.completedAt));
+  return paceFactor(rows.map((r) => ({ estimatedMinutes: r.estimatedMinutes, actualMinutes: r.actualMinutes! })));
+}
+
+/** Konu durumunu görevlerine göre günceller (bekliyor → devam → bitti); bitince tekrar kaydı açılır */
 async function refreshTopicStatus(planTopicId: number | null) {
   if (planTopicId === null) return;
   const pt = await db.query.planTopic.findFirst({
@@ -119,17 +138,58 @@ async function refreshTopicStatus(planTopicId: number | null) {
   if (!pt || pt.status === "atlandi") return;
   const doneIdx = new Set(pt.tasks.filter((t) => t.status === "tamam" && t.subtaskIndex !== null).map((t) => t.subtaskIndex));
   const status = doneIdx.size >= pt.topic.subtasks.length ? "bitti" : doneIdx.size > 0 ? "devam" : "bekliyor";
-  if (status !== pt.status) await db.update(planTopic).set({ status }).where(eq(planTopic.id, pt.id));
+  if (status === pt.status) return;
+  await db.update(planTopic).set({ status }).where(eq(planTopic.id, pt.id));
+  if (status === "bitti") await openReview(pt.userId, pt);
+  else if (pt.status === "bitti") await dropUnusedReview(pt.userId, pt.id);
 }
 
-export async function setTaskDone(userId: string, taskId: string, done: boolean) {
+function elapsedMinutes(startedAt: Date, now = new Date()) {
+  return Math.min(TIMER_MAX_MINUTES, Math.max(1, Math.round((now.getTime() - startedAt.getTime()) / 60000)));
+}
+
+/** Odak sayacını başlatır. Kullanıcının çalışan başka sayacı varsa önce o durdurulur. */
+export async function startTimer(userId: string, taskId: string) {
   const t = await ownedTask(userId, taskId);
+  if (t.status === "tamam") throw new Error("Tamamlanmış görevde sayaç başlatılamaz");
+  if (t.timerStartedAt) return { id: t.id, startedAt: t.timerStartedAt };
+  const running = await db.select().from(task).where(and(eq(task.userId, userId), isNotNull(task.timerStartedAt)));
+  for (const r of running) await stopTimer(userId, r.id);
+  const startedAt = new Date();
+  await db.update(task).set({ timerStartedAt: startedAt }).where(and(eq(task.id, t.id), eq(task.userId, userId)));
+  return { id: t.id, startedAt };
+}
+
+/** Sayacı durdurur, geçen süreyi görevin gerçek süresine ekler */
+export async function stopTimer(userId: string, taskId: string) {
+  const t = await ownedTask(userId, taskId);
+  if (!t.timerStartedAt) return { id: t.id, actualMinutes: t.actualMinutes, added: 0 };
+  const added = elapsedMinutes(t.timerStartedAt);
+  const actualMinutes = (t.actualMinutes ?? 0) + added;
+  await db.update(task).set({ timerStartedAt: null, actualMinutes }).where(and(eq(task.id, t.id), eq(task.userId, userId)));
+  return { id: t.id, actualMinutes, added };
+}
+
+/**
+ * Görevi tamamlar ya da geri alır. Sayaç çalışıyorsa durdurulup süresi eklenir.
+ * actualMinutes verilirse (ör. YZ'ye "40 dakika sürdü" denirse) gerçek süre o olur.
+ */
+export async function setTaskDone(userId: string, taskId: string, done: boolean, actualMinutes?: number) {
+  let t = await ownedTask(userId, taskId);
+  if (t.timerStartedAt) {
+    await stopTimer(userId, t.id);
+    t = await ownedTask(userId, taskId);
+  }
   await db
     .update(task)
-    .set({ status: done ? "tamam" : "yapilacak", completedAt: done ? new Date() : null })
+    .set({
+      status: done ? "tamam" : "yapilacak",
+      completedAt: done ? new Date() : null,
+      ...(actualMinutes !== undefined ? { actualMinutes } : {}),
+    })
     .where(and(eq(task.id, t.id), eq(task.userId, userId)));
   await refreshTopicStatus(t.planTopicId);
-  return { ...t, status: done ? "tamam" : "yapilacak" };
+  return { ...t, status: done ? "tamam" : "yapilacak", actualMinutes: actualMinutes ?? t.actualMinutes };
 }
 
 /** Görevi bir sonraki çalışma gününe (veya verilen güne) erteler */
@@ -186,6 +246,8 @@ export async function weekSummary(userId: string, planId: string, weekStart: str
     done: done.length,
     minutesPlanned: tasks.reduce((s, t) => s + t.estimatedMinutes, 0),
     minutesDone: done.reduce((s, t) => s + t.estimatedMinutes, 0),
+    /** Biten görevlerde ölçülen gerçek süre (ölçülmeyenlerde tahmini süre) */
+    minutesActual: done.reduce((s, t) => s + (t.actualMinutes ?? t.estimatedMinutes), 0),
     postponed: tasks.reduce((s, t) => s + t.postponeCount, 0),
     remaining: tasks.filter((t) => t.status !== "tamam").map((t) => ({ id: t.id, title: t.title, dueDate: t.dueDate })),
   };

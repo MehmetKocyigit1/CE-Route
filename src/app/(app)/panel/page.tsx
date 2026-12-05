@@ -10,6 +10,10 @@ import { TaskItem } from "@/components/plan/task-item";
 import { getDayTasks } from "@/lib/tasks";
 import { clockOf } from "@/lib/clock";
 import { formatDay, today } from "@/lib/dates";
+import { StreakCard } from "@/components/activity/streak-card";
+import { ReviewCard } from "@/components/review/review-card";
+import { getActivity } from "@/lib/activity";
+import { getDueReviews } from "@/lib/reviews";
 
 export const metadata = { title: "Panel · CE-Route" };
 
@@ -17,7 +21,13 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 
 export default async function PanelPage() {
   const user = await requireUser();
-  const [plans, archived, todayTasks] = await Promise.all([getPlans(user.id), getPlans(user.id, "arsiv"), getDayTasks(user.id)]);
+  const [plans, archived, todayTasks, reviews, activity] = await Promise.all([
+    getPlans(user.id),
+    getPlans(user.id, "arsiv"),
+    getDayTasks(user.id),
+    getDueReviews(user.id),
+    getActivity(user.id),
+  ]);
   const open = todayTasks.filter((t) => t.status !== "tamam").length;
   return (
     <div className="flex flex-col gap-8">
@@ -25,8 +35,10 @@ export default async function PanelPage() {
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Merhaba, {user.name}</h1>
         <p className="mt-1 text-muted-foreground">
           {formatDay(today(clockOf(user)))} · {todayTasks.length === 0 ? "Bugün için görev yok." : open === 0 ? "Bugünün görevleri bitti, tebrikler!" : `Bugün ${open} görevin var.`}
+          {reviews.length > 0 && ` ${reviews.length} konu tekrar bekliyor.`}
         </p>
       </header>
+      {plans.length > 0 && <StreakCard streak={activity.streak} heat={activity.heat} />}
       {todayTasks.length > 0 && (
         <section aria-labelledby="bugun" className="flex flex-col gap-3">
           <h2 id="bugun" className="text-xl font-extrabold">
@@ -35,6 +47,21 @@ export default async function PanelPage() {
           <ul className="flex flex-col gap-2">
             {todayTasks.map((t) => (
               <TaskItem key={t.id} areaId={t.plan.branch.areaId} task={{ ...t, topicTitle: t.planTopic?.topic.title ?? t.plan.branch.name }} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {reviews.length > 0 && (
+        <section aria-labelledby="tekrar" className="flex flex-col gap-3">
+          <div>
+            <h2 id="tekrar" className="text-xl font-extrabold">
+              Tekrar zamanı
+            </h2>
+            <p className="text-sm text-muted-foreground">Bitirdiğin konular unutulmasın diye 1, 3, 7, 21 ve 60 gün sonra kısa sorular gelir.</p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {reviews.map((r) => (
+              <ReviewCard key={r.id} review={r} />
             ))}
           </ul>
         </section>

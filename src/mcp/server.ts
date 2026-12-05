@@ -12,6 +12,9 @@ import { today, weekStartOf } from "@/lib/dates";
 import { estimateWeeks, GOAL_LABEL, SELF_LEVEL_LABEL, type SelfLevel } from "@/lib/planner";
 import { getPlan, getPlans, reorderPlan } from "@/lib/plans";
 import * as tasks from "@/lib/tasks";
+import { getActivity } from "@/lib/activity";
+import { answerReview, getDueReviews, reviewStats } from "@/lib/reviews";
+import { paceText } from "@/lib/scheduler";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-AA-GG biçiminde tarih");
 
@@ -156,11 +159,12 @@ export function createMcpServer(userId: string) {
 
   tool(
     "gorevi_tamamla",
-    "Görevi tamamlandı olarak işaretler (tamam=false ile geri alır). Konunun durumu otomatik güncellenir.",
-    { gorev_id: z.string().uuid(), tamam: z.boolean().default(true) },
-    async ({ gorev_id, tamam }) => {
-      const t = await tasks.setTaskDone(userId, gorev_id, tamam);
-      return { gorev_id, baslik: t.title, durum: t.status };
+    "Görevi tamamlandı olarak işaretler (tamam=false ile geri alır). Konunun durumu otomatik güncellenir; konu bitince aralıklı tekrarı açılır. " +
+      "Kullanıcı görevin ne kadar sürdüğünü söylediyse harcanan_dakika ver: plan sonraki haftaları kişinin hızına göre ayarlar.",
+    { gorev_id: z.string().uuid(), tamam: z.boolean().default(true), harcanan_dakika: z.number().int().min(1).max(600).optional() },
+    async ({ gorev_id, tamam, harcanan_dakika }) => {
+      const t = await tasks.setTaskDone(userId, gorev_id, tamam, harcanan_dakika);
+      return { gorev_id, baslik: t.title, durum: t.status, harcanan_dakika: t.actualMinutes ?? null };
     },
   );
 
@@ -202,8 +206,58 @@ export function createMcpServer(userId: string) {
       const clock = await getClock(userId);
       const week = weekStartOf(hafta ?? today(clock), clock.weekStartsOn);
       if (kapat) return tasks.closeWeek(userId, pid, week, { note: not, newWeeklyHours: yeni_haftalik_saat });
-      const [summary, reviews] = await Promise.all([tasks.weekSummary(userId, pid, week), tasks.getReviews(userId, pid)]);
-      return { ...summary, gecmis_haftalar: reviews.map((r) => ({ hafta: r.weekStart, biten: r.tasksDone, toplam: r.tasksTotal, dakika: r.minutesDone, not: r.note, degisiklik: r.adjustment })) };
+      const [summary, reviews, activity, pace, rStats] = await Promise.all([
+        tasks.weekSummary(userId, pid, week),
+        tasks.getReviews(userId, pid),
+        getActivity(userId),
+        tasks.getPace(userId, pid),
+        reviewStats(userId, pid),
+      ]);
+      return {
+        ...summary,
+        seri: {
+          gun: activity.streak.current,
+          en_uzun: activity.streak.longest,
+          bugun_calisildi: activity.streak.activeToday,
+          bu_hafta_izin_kullanildi: activity.streak.freezeUsedThisWeek,
+          kural: "Görev ya da tekrar yapılan gün sayılır; haftada kaçırılan ilk çalışma günü seriyi bozmaz.",
+        },
+        tempo: { carpan: pace.pace, olculen_gorev: pace.samples, aciklama: pace.samples >= 3 ? paceText(pace.pace) : "Henüz yeterli ölçüm yok (en az 3 görev)." },
+        tekrar: { bugun: rStats.due, ileride: rStats.upcoming, kalici: rStats.retired },
+        gecmis_haftalar: reviews.map((r) => ({ hafta: r.weekStart, biten: r.tasksDone, toplam: r.tasksTotal, dakika: r.minutesDone, not: r.note, degisiklik: r.adjustment })) };
+    },
+  );
+
+  tool(
+    "tekrarlar",
+    "Aralıklı tekrar: biten konuların kontrol soruları 1, 3, 7, 21, 60 gün aralıkla sorulur. Parametresiz çağrılınca günü gelmiş tekrarları soru ve şıklarıyla getirir " +
+      "(doğru cevap gösterilmez). Soruları kullanıcıya sor, kendin cevaplama; sonra tekrar_id ve cevaplar (soru sırasıyla 0'dan başlayan şık numaraları) ile çağır. " +
+      "Hepsi doğruysa sonraki aralığa geçilir, bir yanlış varsa yarın yeniden sorulur.",
+    {
+      plan_id: z.string().uuid().optional(),
+      tekrar_id: z.string().uuid().optional(),
+      cevaplar: z.array(z.number().int().min(0).max(20)).max(10).optional(),
+    },
+    async ({ plan_id, tekrar_id, cevaplar }) => {
+      if (tekrar_id) {
+        if (!cevaplar) throw new Error("cevaplar gerekli");
+        const r = await answerReview(userId, tekrar_id, cevaplar);
+        return {
+          dogru: r.correct,
+          toplam: r.total,
+          kalici_oldu: r.retired,
+          sonraki_tekrar: r.nextDue,
+          sorular: r.details.map((d) => ({ dogru_mu: d.ok, secilen: d.chosen, dogru_sik: d.correctIndex, aciklama: d.explanation })),
+        };
+      }
+      const due = await getDueReviews(userId, { planId: plan_id });
+      return due.map((r) => ({
+        tekrar_id: r.id,
+        dal: r.branchName,
+        konu: r.topicTitle,
+        kacinci_tekrar: r.reviewCount + 1,
+        sorular: r.questions.map((q) => ({ soru: q.question, siklar: q.options })),
+      }));
     },
   );
 

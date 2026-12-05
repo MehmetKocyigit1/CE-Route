@@ -10,10 +10,11 @@ içinde; her araç yalnızca anahtarın sahibi olan kullanıcının verisine eri
 | `plan_getir` | Aktif planlar; `plan_id` ile tek planın hedefi, seviyesi ve sıralı konuları | Hayır |
 | `haftalik_gorevler` | Bir haftanın görevleri (güne göre) | Hayır |
 | `bugunun_gorevleri` | Tüm planlardan bugünün görevleri | Hayır |
-| `gorevi_tamamla` | Görevi tamamlandı yap / geri al | Evet |
+| `gorevi_tamamla` | Görevi tamamlandı yap / geri al; `harcanan_dakika` verilirse gerçek süre kaydedilir (tempo hesabına girer) | Evet |
 | `gorev_ekle` | Plana görev ekle (kaynağı "YZ" olarak görünür) | Evet |
 | `gorevi_ertele` | Sonraki çalışma gününe veya verilen güne ertele | Evet |
-| `haftalik_ozet` | Haftanın özeti ve geçmiş kontroller; `kapat=true` ile haftayı kapatır | `kapat` ile evet |
+| `haftalik_ozet` | Haftanın özeti, çalışma serisi, tempo, tekrar durumu ve geçmiş kontroller; `kapat=true` ile haftayı kapatır | `kapat` ile evet |
+| `tekrarlar` | Günü gelmiş aralıklı tekrarların sorularını getirir (doğru şık gösterilmez); `tekrar_id` + `cevaplar` ile kullanıcının cevaplarını puanlar | Cevaplanınca evet |
 | `plani_duzenle` | Konu sırasını dalın sabit listesi içinden değiştirir, haftalık saati günceller | Evet |
 | `dal_listesi` | Alanlar/dallar ya da bir dalın sabit konu listesi | Hayır |
 

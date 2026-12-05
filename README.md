@@ -23,7 +23,7 @@ npm run dev                   # http://localhost:3000
 | `npm run dev` | Geliştirme sunucusu |
 | `npm run build` | Üretim derlemesi |
 | `npm run lint` / `npm run typecheck` | Kod kontrolü |
-| `npm test` | Birim testleri (planlayıcı, içerik kontrolü) |
+| `npm test` | Birim testleri (planlayıcı, içerik, tekrar, seri, tempo) |
 | `npm run db:generate` | Şema değişince yeni migration üretir |
 | `npm run db:migrate` | Migration'ları veritabanına uygular |
 | `npm run db:seed` | Alan, dal ve konu içeriğini veritabanına yükler |

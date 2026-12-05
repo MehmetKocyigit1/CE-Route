@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineCode } from "@/components/ui/inline-code";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { submitAssessment } from "@/app/(app)/seviye/[dal]/actions";
@@ -193,7 +194,9 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
               <p className="text-sm font-semibold text-primary">{t.title}</p>
               {t.questions.map((q) => (
                 <fieldset key={q.id} className="flex flex-col gap-2">
-                  <legend className="mb-1 font-medium">{q.question}</legend>
+                  <legend className="mb-1 font-medium">
+                    <InlineCode text={q.question} />
+                  </legend>
                   {q.options.map((o, i) => {
                     const on = answers[q.id] === i;
                     return (
@@ -208,7 +211,9 @@ export function AssessmentWizard({ branchId, topics }: { branchId: string; topic
                           onChange={() => setAnswers((a) => ({ ...a, [q.id]: i }))}
                           className="size-4 accent-[var(--primary)]"
                         />
-                        {o}
+                        <span>
+                          <InlineCode text={o} />
+                        </span>
                       </label>
                     );
                   })}
