@@ -11,10 +11,10 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 4. Seviye tespiti
-- **Biten:** 1. adım (iskelet, veri modeli), 2. adım (hesap sistemi), 3. adım (24 dallık katalog, ⭐ üç dalın konu listeleri, keşfet sayfaları).
-- **Sıradaki iş:** Öz değerlendirme + kontrol soruları + hedef sorusu; sonuçtan plan oluşturma.
-- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak olarak eklendi; Mehmet'in gözden geçirmesi bekleniyor.
+- **Şu anki adım:** 5. Görev listesi, haftalık takip ve ilerleme özeti
+- **Biten:** 1-4. adımlar (iskelet ve veri modeli, hesap sistemi, katalog ve konu listeleri, seviye tespiti ve plan oluşturma).
+- **Sıradaki iş:** Planı haftalık saate göre günlük görevlere bölmek, görev işaretleme, haftalık kontrol ve özet.
+- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda). Üç dalın konu listeleri taslak; Mehmet'in gözden geçirmesi bekleniyor.
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md).
 
 ---
@@ -77,7 +77,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 
 ### Temel özellikler
 - [x] Alan ve dal seçimi (açıklama + popülerlik ile)
-- [ ] Seviye tespiti
+- [x] Seviye tespiti
 - [x] Seçilen dal için yol haritası (konu listesi)
 - [ ] Haftalık ayrılabilecek saate göre görev dağıtımı
 - [ ] Günlük/haftalık görev listesi, görev işaretleme
@@ -116,6 +116,14 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 | 10 | Veri modeli | Katalog (alan/dal/konu) repodaki dosyalardan seed ile dolar; kullanıcı tablolarının hepsinde `user_id` var. Ayrıntı: [VERI-MODELI.md](VERI-MODELI.md) | İçerik Git'te takip edilir; izolasyon her sorguda `user_id` ile | 2026-12-05 |
 | 11 | Arayüz tasarımı | UI UX Pro Max verilerinden seçilen tasarım sistemi: düz tasarım, indigo + turuncu + yeşil, Plus Jakarta Sans, lucide ikonları. Ayrıntı: `design-system/MASTER.md` | Eğitim + üretkenlik ürünü için önerilen stil | 2026-12-05 |
 
+### Seviye tespiti ve plan kuralları (4. adımda uygulandı)
+- Öz değerlendirme: 0 hiç bilmiyorum, 1 biraz, 2 rahatım, 3 çok iyi.
+- 2 ve 3 denen konularda kontrol soruları sorulur. "Rahatım" için hepsi doğru, "çok iyi" için en az yarısı doğru olmalı; o zaman konu "biliyorsun" sayılıp atlanır.
+- "Biraz biliyorum" denen konunun süresi %40 kısalır.
+- Hedef: *Temelleri öğrenmek* = başlangıç + orta zorunlu konular; *İşe hazır* = tüm zorunlu konular; *Derinleşmek* = isteğe bağlılar dahil hepsi. Seçilen konunun ön koşulu her zaman plana girer.
+- Sıralama: ön koşullar önce, sonra seviye, sonra içerikteki sıra. Aynı dalda yeni plan yapılırsa eskisi arşivlenir.
+- Doğru cevaplar tarayıcıya gönderilmez, puanlama sunucuda yapılır. Kod: `src/lib/planner.ts`.
+
 ### Planlanan MCP araçları (taslak)
 1. Planı ve seviyeyi getir
 2. Bu haftanın görevlerini getir
@@ -139,7 +147,7 @@ Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulmas�
 - [x] 1. Teknoloji yığını ve veri modeli (baştan çok kullanıcılı). *Next.js + Drizzle + MySQL, 16 tablo.*
 - [x] 2. Hesap sistemi (Better Auth). *E-posta + şifre, 30 günlük oturum, /panel korumalı.*
 - [x] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal). *YZ Ajanları 15, LLM 12, CCNA 15 konu; içerik `src/content/` altında.*
-- [ ] 4. Seviye tespiti
+- [x] 4. Seviye tespiti. *4 adımlı sihirbaz: hedef + haftalık saat/günler, öz değerlendirme, kontrol soruları, özet → plan.*
 - [ ] 5. Görev listesi, haftalık takip ve ilerleme özeti
 - [ ] 6. MCP sunucusu (önce yerel)
 - [ ] 7. Uzak MCP + OAuth
@@ -163,6 +171,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 4. adım bitti: seviye tespiti sihirbazı (/seviye/[dal]), kural tabanlı planlayıcı ve testleri, plan sayfası (/plan/[id]), panelde plan listesi.
 - **2026-12-05:** 3. adım bitti: 3 alan ve 24 dallık katalog (açıklama + popülerlik), ⭐ üç dalın konu listeleri (ön koşul, süre, alt adımlar, kaynaklar, kontrol soruları), `npm run db:seed` komutu, /kesfet ve /kesfet/[dal] sayfaları. CCNA listesi v2.0 sınav konularına göre (v2.0, 3 Şubat 2027'den itibaren geçerli).
 - **2026-12-05:** 2. adım bitti: Better Auth ile e-posta/şifre kaydı ve girişi (şifreler scrypt ile özetlenir), oturum çerezi, giriş gerektiren sayfalar (/panel), telefonda alt menü.
 - **2026-12-05:** 1. adım bitti: Next.js iskeleti, Drizzle ORM (karar 9), veri modeli (karar 10), yerel MySQL, tasarım sistemi (karar 11).

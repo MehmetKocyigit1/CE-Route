@@ -1,4 +1,4 @@
-import type { LEVELS, POPULARITY, RESOURCE_TYPES } from "@/db/schema";
+import type { LEVELS, POPULARITY, RESOURCE_TYPES } from "@/lib/constants";
 
 export type Level = (typeof LEVELS)[number];
 export type Popularity = (typeof POPULARITY)[number];
