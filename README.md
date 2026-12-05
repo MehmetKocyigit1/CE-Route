@@ -30,6 +30,8 @@ npm run dev                   # http://localhost:3000
 
 - `src/app` — sayfalar ve API uçları (Next.js App Router)
 - `src/db` — veritabanı bağlantısı ve şema
+- `src/lib/auth.ts` — hesap sistemi (Better Auth); `getSession()` / `requireUser()`
+- `src/components` — arayüz bileşenleri
 - `drizzle/` — migration dosyaları
 - `design-system/` — renk, yazı tipi ve arayüz kuralları
 - `docs/` — proje planı ve veri modeli

@@ -1,4 +1,6 @@
 import { CalendarCheck, Map, Plug } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { getSession } from "@/lib/auth";
 
 const features = [
   {
@@ -18,7 +20,8 @@ const features = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const session = await getSession();
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-4 py-16 sm:px-6">
       <section className="flex flex-col gap-4">
@@ -30,6 +33,18 @@ export default function Home() {
           Bilgisayar mühendisliği öğrencileri için alan ve dal seçimi, seviye tespiti, yol haritası
           ve haftalık takip tek yerde.
         </p>
+        <div className="flex flex-wrap gap-3 pt-2">
+          {session ? (
+            <ButtonLink href="/panel">Panele git</ButtonLink>
+          ) : (
+            <>
+              <ButtonLink href="/kayit">Ücretsiz başla</ButtonLink>
+              <ButtonLink href="/giris" variant="secondary">
+                Giriş yap
+              </ButtonLink>
+            </>
+          )}
+        </div>
       </section>
       <section className="grid gap-4 sm:grid-cols-3">
         {features.map(({ icon: Icon, title, text }) => (

@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Sayfaların neredeyse hepsi giriş yapan kullanıcıya özel (oturum çerezi okunuyor),
+  // bu yüzden önceden render (Cache Components) kapalı; her istek sunucuda işlenir.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

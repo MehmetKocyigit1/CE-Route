@@ -11,9 +11,9 @@ Son güncelleme: 2026-12-05
 
 ## 0. Mevcut durum
 
-- **Şu anki adım:** 2. Hesap sistemi (Better Auth)
-- **Biten:** 1. adım: Next.js + TypeScript iskeleti, Drizzle ORM, veri modeli (16 tablo), yerel MySQL (Docker), tasarım sistemi.
-- **Sıradaki iş:** Better Auth ile kayıt, giriş, oturum ve korumalı sayfalar.
+- **Şu anki adım:** 3. Alan/dal seçimi + yol haritası içeriği
+- **Biten:** 1. adım (iskelet, veri modeli), 2. adım (Better Auth ile kayıt, giriş, çıkış, korumalı panel).
+- **Sıradaki iş:** Alan/dal kataloğu, ilk üç dalın konu listeleri ve dal seçim sayfaları.
 - **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven; 9. adımda), ilk üç dalın konu listeleri (3. adımda taslak sunulacak).
 - **Kod:** `src/` altında. Kurulum için README'ye bakın. Veri modeli: [VERI-MODELI.md](VERI-MODELI.md).
 
@@ -85,9 +85,9 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 - [ ] Telefonda da düzgün çalışan (responsive) arayüz
 
 ### Çok kullanıcılı yapı
-- [ ] Hesap sistemi (kayıt, giriş, oturum)
+- [x] Hesap sistemi (kayıt, giriş, oturum)
 - [ ] Her kullanıcının verisi ayrı ve izole
-- [ ] Güvenlik: şifreler güvenli saklanmalı, bir kullanıcı başkasının verisine erişememeli
+- [x] Güvenlik: şifreler güvenli saklanmalı, bir kullanıcı başkasının verisine erişememeli
 
 ### Yapay zekâ entegrasyonu
 - [ ] **MCP (ana yöntem):** Platformun verilerini (seviye, yol haritası, görevler, ilerleme) okuyup yazan bir MCP sunucusu. Hem yerel (kendi Claude uygulamam için) hem uzak (internetteki kullanıcılar için) çalışabilmeli.
@@ -137,7 +137,7 @@ Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
 Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulması için.
 
 - [x] 1. Teknoloji yığını ve veri modeli (baştan çok kullanıcılı). *Next.js + Drizzle + MySQL, 16 tablo.*
-- [ ] 2. Hesap sistemi (Better Auth)
+- [x] 2. Hesap sistemi (Better Auth). *E-posta + şifre, 30 günlük oturum, /panel korumalı.*
 - [ ] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal)
 - [ ] 4. Seviye tespiti
 - [ ] 5. Görev listesi, haftalık takip ve ilerleme özeti
@@ -163,6 +163,7 @@ Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
 
 ## 7. Değişiklik günlüğü
 
+- **2026-12-05:** 2. adım bitti: Better Auth ile e-posta/şifre kaydı ve girişi (şifreler scrypt ile özetlenir), oturum çerezi, giriş gerektiren sayfalar (/panel), telefonda alt menü.
 - **2026-12-05:** 1. adım bitti: Next.js iskeleti, Drizzle ORM (karar 9), veri modeli (karar 10), yerel MySQL, tasarım sistemi (karar 11).
 - **2026-12-05:** "Mevcut durum" bölümü ve CLAUDE.md eklendi (her işten önce bu dosya kontrol edilecek).
 - **2026-12-05:** Dosya oluşturuldu. Teknoloji, veritabanı, hesap sistemi, seviye tespiti, yol haritası içeriği, MCP araçları, barındırma ve ilk dallar kararları eklendi.
