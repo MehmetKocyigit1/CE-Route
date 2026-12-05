@@ -1,0 +1,165 @@
+# CE-Route: Kişisel Öğrenme Yol Haritası ve Takip Platformu
+
+> Bu dosya projenin fikrini, kapsamını, alınan kararları ve yapılacakları tek yerde tutar.
+> Yeni bir karar alındığında **Kararlar** bölümüne ve en alttaki **Değişiklik günlüğü**ne eklenir.
+
+Son güncelleme: 2026-12-05
+
+> **Kural:** Her yeni işe başlamadan önce bu dosya okunur, işin buradaki kararlara ve sıraya uyduğu kontrol edilir. İş bitince **Mevcut durum** ve ilgili bölümler güncellenir.
+
+---
+
+## 0. Mevcut durum
+
+- **Şu anki adım:** 1. Teknoloji yığını ve veri modeli
+- **Biten:** Teknoloji yığını, hesap sistemi, seviye tespiti yöntemi, yol haritası yöntemi, MCP araçları, barındırma ve ilk dallar kararlaştırıldı.
+- **Sıradaki iş:** Veri modelini (tablolar ve ilişkiler) tasarlamak için 2-3 seçenek sunmak.
+- **Bekleyen kararlar:** MySQL servisi (TiDB Cloud / Aiven), veri modeli, ilk üç dalın konu listeleri.
+- **Henüz kod yok.** Repoda yalnızca dokümanlar var.
+
+---
+
+## 1. Proje özeti
+
+Bilgisayar mühendisliği öğrencilerine (önce bana, sonra herkese) yönelik bir web platformu. Platform:
+
+1. Bir alan ve o alanın içinden bir dal seçmeyi sağlar.
+2. Kullanıcının bu daldaki mevcut bilgisini ve hedefini ölçer (seviye tespiti).
+3. Seviyeye ve hedefe göre bir öğrenme yol haritası oluşturur.
+4. Yol haritasını günlük/haftalık görevlere böler (to-do list).
+5. Haftalık çalışma kontrolü yapar: ne yapıldı, ne kaldı, plan nasıl güncellenmeli.
+6. Her kullanıcının kendi yapay zekâsını (Claude, ChatGPT vb.) MCP ile bağlayıp planını sohbetten yönetmesini sağlar.
+
+---
+
+## 2. Alanlar ve dallar
+
+Her dalın kısa bir açıklaması, popülerlik etiketi ve kendine ait yol haritası olacak.
+Listeye yeni alanlar ve dallar eklenebilir; sistem buna uygun tasarlanmalı.
+
+İşaret: ⭐ = ilk detaylı hazırlanacak dallar
+
+### Yapay Zekâ
+- ⭐ Üretken Yapay Zekâ / LLM Uygulamaları (chatbot, RAG, prompt mühendisliği)
+- ⭐ Yapay Zekâ Ajanları (araç kullanan, çok adımlı sistemler, MCP)
+- Makine Öğrenmesi Mühendisliği / MLOps (eğitim, canlıya alma, izleme)
+- Veri Bilimi (analiz, istatistik, tahmin modelleri)
+- Derin Öğrenme Araştırması (mimariler, eğitim yöntemleri, makale okuma)
+- Bilgisayarlı Görü (sınıflandırma, nesne tespiti, tıbbi görüntüleme)
+- Doğal Dil İşleme (metin sınıflandırma, çeviri, duygu analizi)
+- Pekiştirmeli Öğrenme ve Robotik
+- Yapay Zekâ Güvenliği ve Etiği (model saldırıları, önyargı, hizalama)
+
+### Siber Güvenlik
+- Sızma Testi / Etik Hackerlık
+- SOC Analistliği / Mavi Takım
+- Web Uygulama Güvenliği (OWASP, bug bounty)
+- Bulut Güvenliği (AWS, Azure, GCP)
+- Adli Bilişim ve Olay Müdahalesi
+- Zararlı Yazılım Analizi ve Tersine Mühendislik
+- Kriptografi
+- Yönetişim, Risk ve Uyum (GRC: ISO 27001, KVKK)
+
+### Ağlar
+- ⭐ Ağ Temelleri ve Yönetimi (TCP/IP, yönlendirme, anahtarlama, CCNA seviyesi)
+- Bulut Ağları (VPC, yük dengeleme, hibrit bağlantı)
+- Ağ Otomasyonu / NetDevOps (Python, Ansible)
+- Ağ Güvenliği (güvenlik duvarı, VPN, IDS/IPS)
+- Kablosuz ve Mobil Ağlar (Wi-Fi, 5G)
+- Yazılım Tanımlı Ağlar (SDN) ve Ağ Sanallaştırma
+- Veri Merkezi Ağları
+
+---
+
+## 3. Kapsam
+
+Hepsi baştan yapılacak; "sonraya" bırakılan özellik yok.
+
+### Temel özellikler
+- [ ] Alan ve dal seçimi (açıklama + popülerlik ile)
+- [ ] Seviye tespiti
+- [ ] Seçilen dal için yol haritası (konu listesi)
+- [ ] Haftalık ayrılabilecek saate göre görev dağıtımı
+- [ ] Günlük/haftalık görev listesi, görev işaretleme
+- [ ] Haftalık ilerleme özeti ve plan güncelleme
+- [ ] Telefonda da düzgün çalışan (responsive) arayüz
+
+### Çok kullanıcılı yapı
+- [ ] Hesap sistemi (kayıt, giriş, oturum)
+- [ ] Her kullanıcının verisi ayrı ve izole
+- [ ] Güvenlik: şifreler güvenli saklanmalı, bir kullanıcı başkasının verisine erişememeli
+
+### Yapay zekâ entegrasyonu
+- [ ] **MCP (ana yöntem):** Platformun verilerini (seviye, yol haritası, görevler, ilerleme) okuyup yazan bir MCP sunucusu. Hem yerel (kendi Claude uygulamam için) hem uzak (internetteki kullanıcılar için) çalışabilmeli.
+- [ ] **Uzak MCP + OAuth:** Her kullanıcı kendi yapay zekâsına platformun MCP adresini ekleyip kendi hesabıyla yetkilendirir; yapay zekâ sadece o kullanıcının verisine erişir.
+- [ ] **API anahtarı (ek seçenek):** API anahtarı olan kullanıcılar anahtarını girip plan üretimini doğrudan site içinden yaptırabilir. Anahtarlar güvenli saklanmalı.
+
+### Yayına alma
+- [ ] Her şey önce yerelde (localhost) geliştirilip test edilecek.
+- [ ] Sonra internete açılacak (bkz. Kararlar: Barındırma).
+
+---
+
+## 4. Kararlar
+
+| # | Konu | Karar | Neden / not | Tarih |
+|---|------|-------|-------------|-------|
+| 1 | Teknoloji yığını | **Next.js + TypeScript** (frontend ve backend tek projede) | Tek dil, tek proje; Vercel'e kolay yayın | 2026-12-05 |
+| 2 | Veritabanı | **MySQL** | Tercih edilen veritabanı (PostgreSQL de önerildi, MySQL'de kalındı) | 2026-12-05 |
+| 3 | Hesap sistemi | **Better Auth** (proje içine gömülü kütüphane, veriler kendi MySQL'imizde) | MCP için gereken OAuth desteği var; dış servise bağımlı değil | 2026-12-05 |
+| 4 | Seviye tespiti | **Karışık:** öz değerlendirme + "rahatım" denen konularda 1-2 kontrol sorusu + ayrıca hedef sorusu | Hızlı ama kendini fazla/az değerlendirmeyi düzeltir | 2026-12-05 |
+| 5 | Yol haritası içeriği | **Karışık:** her dal için sabit konu listesi (ön koşul, tahmini süre, kaynaklar). Site, kurallarla seviyeye ve haftalık saate göre sıralayıp görevlere böler. Yapay zekâ bağlıysa liste içinde ince ayar yapar | İçerik güvenilir kalır, kişiselleştirme de olur | 2026-12-05 |
+| 6 | MCP araçları | **İşe göre 8-10 araç** (aşağıda). Her araç yalnızca o kullanıcının verisine erişir | Yapay zekâ için anlaşılır, güvenli sınırlar | 2026-12-05 |
+| 7 | Barındırma | **Vercel + ücretsiz MySQL servisi** (TiDB Cloud veya Aiven) | Ücretsiz başlangıç, Next.js ile uyumlu | 2026-12-05 |
+| 8 | İlk detaylanacak dallar | **Yapay Zekâ Ajanları, Üretken YZ/LLM Uygulamaları, Ağ Temelleri (CCNA)** (üçü birlikte) | — | 2026-12-05 |
+
+### Planlanan MCP araçları (taslak)
+1. Planı ve seviyeyi getir
+2. Bu haftanın görevlerini getir
+3. Görevi tamamlandı olarak işaretle
+4. Görev ekle
+5. Görevi ertele
+6. Haftalık özeti getir
+7. Planı sabit konu listesi içinden yeniden düzenle
+8. Dal ve konu listesini getir
+
+### Henüz karar verilmemiş konular
+- MySQL servisi: TiDB Cloud mı, Aiven mı?
+- Veri modeli (tablolar ve ilişkiler)
+- İlk üç dalın konu listelerinin içeriği
+
+---
+
+## 5. Geliştirme sırası
+
+Hepsi yapılacak; sıra yalnızca her adımın bir öncekinin üzerine kurulması için.
+
+- [ ] 1. Teknoloji yığını ve veri modeli (baştan çok kullanıcılı). *Yığın seçildi, veri modeli bekliyor.*
+- [ ] 2. Hesap sistemi (Better Auth)
+- [ ] 3. Alan/dal seçimi + yol haritası içeriği (önce ⭐ işaretli üç dal)
+- [ ] 4. Seviye tespiti
+- [ ] 5. Görev listesi, haftalık takip ve ilerleme özeti
+- [ ] 6. MCP sunucusu (önce yerel)
+- [ ] 7. Uzak MCP + OAuth
+- [ ] 8. API anahtarı seçeneği
+- [ ] 9. Yayına alma (Vercel + MySQL servisi)
+
+---
+
+## 6. Çalışma şekli
+
+Bir şeyi yapalım dendiğinde doğrudan koda geçilmez. Önce:
+
+1. Konu araştırılır (gerekirse güncel kaynaklar, benzer projeler, ör. roadmap.sh).
+2. **2-3 farklı yol** sunulur: her birinin artısı, eksisi, zorluğu ve maliyeti kısaca yazılır.
+3. Hangisinin önerildiği ve nedeni söylenir.
+4. Seçimden sonra o yolla ilerlenir.
+
+Önemli bir karar verildiğinde bu dosyanın **Kararlar** bölümü güncellenir.
+
+---
+
+## 7. Değişiklik günlüğü
+
+- **2026-12-05:** "Mevcut durum" bölümü ve CLAUDE.md eklendi (her işten önce bu dosya kontrol edilecek).
+- **2026-12-05:** Dosya oluşturuldu. Teknoloji, veritabanı, hesap sistemi, seviye tespiti, yol haritası içeriği, MCP araçları, barındırma ve ilk dallar kararları eklendi.
